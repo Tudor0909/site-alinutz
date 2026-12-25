@@ -96,6 +96,7 @@
                 <ul class="nav-links">
                     <li><a href="#home" class="nav-link active">Acasă</a></li>
                     <li><a href="#services" class="nav-link">Servicii & Prețuri</a></li>
+                    <li><a href="#for-sale" class="nav-link">De vânzare</a></li>
                     <li><a href="#contact" class="nav-link">Contact</a></li>
                     <li class="mobile-cta-menu">
                         <a href="#contact" class="btn btn-primary mobile-nav-cta">Programează o reparație</a>
@@ -152,7 +153,7 @@
                         <span class="text-gradient">ca în prima zi.</span>
                     </h1>
                     <p class="hero-subtitle">
-                        Service premium și reparații rapide pentru telefoane, laptopuri, PC-uri și console. Folosim unelte profesionale si oferim servicii de top pentru a garanta calitatea.
+                        Service premium și reparații rapide pentru telefoane, laptopuri, PC-uri și console. Folosim unelte profesionale și oferim servicii de top pentru a garanta calitatea.
                     </p>
                     <div class="hero-actions">
                         <a href="#services" class="btn btn-primary">Vezi Serviciile <i class="fa-solid fa-arrow-right"></i></a>
@@ -334,6 +335,32 @@
                             <li><span>PS3/PS4</span> <span class="price">120 Lei</span></li>
                             <li><span>PS5</span> <span class="price">250 Lei</span></li>
                         </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- For Sale Section -->
+        <section id="for-sale" class="for-sale section">
+            <div class="container">
+                <div class="section-header reveal-up">
+                    <h2 class="section-title">Dispozitive <span class="text-accent">De Vânzare</span></h2>
+                    <p class="section-desc">Telefoane, laptopuri, PC-uri și componente verificate tehnic în service-ul nostru, gata de utilizare și cu garanție.</p>
+                </div>
+
+                <div class="for-sale-filters reveal-up" id="forSaleFilters" role="tablist" aria-label="Filtrează produsele de vânzare">
+                    <button type="button" class="filter-pill active" data-category="all">Toate</button>
+                    <button type="button" class="filter-pill" data-category="Telefon">Telefoane</button>
+                    <button type="button" class="filter-pill" data-category="Laptop">Laptopuri</button>
+                    <button type="button" class="filter-pill" data-category="PC">PC-uri</button>
+                    <button type="button" class="filter-pill" data-category="Consolă">Console</button>
+                    <button type="button" class="filter-pill" data-category="Componente">Componente</button>
+                </div>
+
+                <div class="for-sale-grid" id="forSaleGrid">
+                    <div class="for-sale-empty glass-card">
+                        <i class="fa-solid fa-spinner fa-spin text-accent"></i>
+                        <p>Se încarcă produsele disponibile...</p>
                     </div>
                 </div>
             </div>
@@ -534,6 +561,7 @@
                                 <button type="submit" id="submitBtn" class="btn btn-primary w-100">
                                     Trimite Mesajul <i class="fa-solid fa-paper-plane"></i>
                                 </button>
+                                <p class="gdpr-note">Prin trimiterea formularului ești de acord cu prelucrarea datelor tale strict pentru a-ți răspunde la solicitare.</p>
                             </div>
 
                             <div class="form-success-state" id="formSuccessState" style="display: none;">
@@ -567,6 +595,7 @@
                     <ul>
                         <li><a href="#home">Acasă</a></li>
                         <li><a href="#services">Servicii</a></li>
+                        <li><a href="#for-sale">De vânzare</a></li>
                         <li><a href="#contact">Contact</a></li>
                     </ul>
                 </div>
@@ -578,6 +607,62 @@
             </div>
         </div>
     </footer>
+
+    <!-- Order Modal ("De vânzare") -->
+    <div class="order-modal-backdrop" id="orderModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle">
+        <div class="order-modal glass-card">
+            <button type="button" class="order-modal-close" id="orderModalClose" aria-label="Închide fereastra de comandă">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="order-modal-header">
+                <span class="order-badge">Comandă / Rezervare</span>
+                <h3 id="orderModalTitle">Comandă produs</h3>
+                <div class="order-selected-product" id="orderSelectedProduct"></div>
+            </div>
+
+            <form id="orderForm" class="order-form">
+                <input type="hidden" id="orderProductId">
+                <input type="hidden" id="orderProductTitle">
+                <input type="hidden" id="orderProductPrice">
+
+                <div class="form-group">
+                    <input type="text" id="orderName" placeholder="Numele tău" required>
+                </div>
+                <div class="form-group">
+                    <input type="tel" id="orderPhone" placeholder="Număr de telefon" required>
+                </div>
+                <div class="form-group">
+                    <input type="email" id="orderEmail" placeholder="Email-ul tău" required>
+                </div>
+                <div class="form-group">
+                    <select id="orderDelivery" required>
+                        <option value="Ridicare din service">Ridicare personală din service (Fântânele / Iași)</option>
+                        <option value="Curier ramburs">Livrare prin curier cu plată ramburs</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <textarea id="orderNotes" rows="3" placeholder="Întrebări sau detalii (opțional)..."></textarea>
+                </div>
+
+                <div id="orderFormActions">
+                    <button type="submit" id="orderSubmitBtn" class="btn btn-primary w-100">
+                        Trimite Comanda <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                    <p class="gdpr-note">Nu plătești nimic online. După trimitere, Alinutz te contactează pentru confirmare și predare.</p>
+                </div>
+
+                <div class="order-success-state" id="orderSuccessState" style="display: none;">
+                    <div class="order-success-icon"><i class="fa-solid fa-circle-check"></i></div>
+                    <h4>Comandă înregistrată!</h4>
+                    <p id="orderSuccessDetails"></p>
+                    <a href="#" target="_blank" rel="noopener noreferrer" id="orderWhatsappBtn" class="btn btn-primary w-100">
+                        <i class="fa-brands fa-whatsapp"></i> Vorbește cu Alinutz pe WhatsApp
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <!-- WhatsApp Floating Button -->
     <a href="https://wa.me/40730381465?text=Salut!%20Am%20nevoie%20de%20o%20ofert%C4%83%20de%20pre%C8%9B%20pentru%20o%20repara%C8%9Bie." class="whatsapp-float" target="_blank" rel="noopener noreferrer" aria-label="Contactează-ne pe WhatsApp">

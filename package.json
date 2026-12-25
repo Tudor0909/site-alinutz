@@ -19,6 +19,7 @@
   },
   "homepage": "https://github.com/Tudor0909/site-alinutz#readme",
   "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
     "resend": "^6.12.2"
   },
   "devDependencies": {
