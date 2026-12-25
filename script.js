@@ -434,6 +434,11 @@ document.addEventListener('DOMContentLoaded', () => {
             .replace(/'/g, '&#039;');
     }
 
+    function formatLei(value) {
+        const num = Number(value || 0);
+        return Number.isInteger(num) ? `${num} Lei` : `${num.toFixed(2).replace('.', ',')} Lei`;
+    }
+
     function getStatusBadge(status) {
         if (status === 'reserved') return { label: 'Rezervat', cls: 'status-reserved' };
         if (status === 'sold') return { label: 'Vândut', cls: 'status-sold' };
@@ -481,7 +486,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         ${product.specs ? `<p class="product-specs">${escapeText(product.specs)}</p>` : ''}
                         ${product.warranty ? `<div class="product-warranty"><i class="fa-solid fa-shield-halved"></i> ${escapeText(product.warranty)}</div>` : ''}
                         <div class="product-footer">
-                            <span class="product-price">${Number(product.price_lei || 0)} Lei</span>
+                            <span class="product-price">${formatLei(product.price_lei)}</span>
                             <button type="button" class="btn btn-primary btn-order-product" data-id="${escapeText(product.id)}" ${isSold ? 'disabled' : ''}>
                                 ${btnLabel}
                             </button>
@@ -512,7 +517,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (orderSelectedProduct) {
             orderSelectedProduct.innerHTML = `
                 <span>${escapeText(product.title)}</span>
-                <span class="text-accent">${Number(product.price_lei || 0)} Lei</span>
+                <span class="text-accent">${formatLei(product.price_lei)}</span>
             `;
         }
 

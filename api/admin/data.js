@@ -215,7 +215,7 @@ module.exports = async (req, res) => {
             title,
             category: normalizeText(body.category || 'Telefon'),
             condition: normalizeText(body.condition || 'Refurbished'),
-            price_lei: Math.round(sanitizeNumber(body.price_lei)),
+            price_lei: sanitizeNumber(body.price_lei),
             warranty: normalizeText(body.warranty || '6 luni garanție'),
             specs: normalizeText(body.specs),
             description: normalizeText(body.description),
@@ -259,7 +259,7 @@ module.exports = async (req, res) => {
         if (body.title !== undefined) patch.title = normalizeText(body.title);
         if (body.category !== undefined) patch.category = normalizeText(body.category);
         if (body.condition !== undefined) patch.condition = normalizeText(body.condition);
-        if (body.price_lei !== undefined) patch.price_lei = Math.round(sanitizeNumber(body.price_lei));
+        if (body.price_lei !== undefined) patch.price_lei = sanitizeNumber(body.price_lei);
         if (body.warranty !== undefined) patch.warranty = normalizeText(body.warranty);
         if (body.specs !== undefined) patch.specs = normalizeText(body.specs);
         if (body.description !== undefined) patch.description = normalizeText(body.description);
