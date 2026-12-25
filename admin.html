@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Alinutz Service</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" href="favicon.ico?v=3" sizes="any">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+    <header class="admin-header">
+        <div class="admin-container admin-header-inner">
+            <a href="index.html" class="admin-logo">
+                <span>Alinutz</span><span class="accent">Service</span>
+                <span class="admin-pill">Dashboard</span>
+            </a>
+            <div class="admin-header-actions">
+                <a href="index.html" class="btn-ghost"><i class="fa-solid fa-arrow-up-right-from-square"></i> Vezi Site</a>
+                <button type="button" id="logoutBtn" class="btn-danger" style="display: none;">
+                    <i class="fa-solid fa-right-from-bracket"></i> Ieșire
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="admin-container admin-main">
+        <!-- Setup Notice (when Supabase env vars are not set yet) -->
+        <section id="setupNotice" class="admin-card setup-card" style="display: none;">
+            <i class="fa-solid fa-database accent-icon"></i>
+            <h1>Supabase nu este configurat încă</h1>
+            <p>Adaugă <code>SUPABASE_URL</code>, <code>SUPABASE_ANON_KEY</code> și <code>SUPABASE_SERVICE_ROLE_KEY</code> în <code>.env.local</code> (sau în Vercel Environment Variables) și rulează <code>supabase/schema.sql</code> în SQL Editor.</p>
+        </section>
+
+        <!-- Login View -->
+        <section id="loginSection" class="admin-card login-card" style="display: none;">
+            <h1>Autentificare Alinutz</h1>
+            <p class="muted">Intră în cont pentru a gestiona comenzile, clienții, stocul de piese și produsele de vânzare.</p>
+            <form id="loginForm" class="admin-form">
+                <label>
+                    <span>Email</span>
+                    <input type="email" id="loginEmail" placeholder="alinutzservice@gmail.com" required>
+                </label>
+                <label>
+                    <span>Parolă</span>
+                    <input type="password" id="loginPassword" placeholder="••••••••" required>
+                </label>
+                <p id="loginError" class="form-error" style="display: none;"></p>
+                <button type="submit" id="loginBtn" class="btn-primary">Intră în Dashboard</button>
+            </form>
+        </section>
+
+        <!-- Dashboard View -->
+        <section id="dashboardSection" style="display: none;">
+            <div class="kpi-grid" id="kpiGrid">
+                <div class="admin-card kpi-card">
+                    <span class="kpi-label">Comenzi noi</span>
+                    <strong class="kpi-value accent" id="kpiNewOrders">0</strong>
+                </div>
+                <div class="admin-card kpi-card">
+                    <span class="kpi-label">Total comenzi</span>
+                    <strong class="kpi-value" id="kpiTotalOrders">0</strong>
+                </div>
+                <div class="admin-card kpi-card">
+                    <span class="kpi-label">Clienți</span>
+                    <strong class="kpi-value" id="kpiTotalClients">0</strong>
+                </div>
+                <div class="admin-card kpi-card">
+                    <span class="kpi-label">Piese stoc mic</span>
+                    <strong class="kpi-value warn" id="kpiLowStock">0</strong>
+                </div>
+                <div class="admin-card kpi-card">
+                    <span class="kpi-label">De vânzare active</span>
+                    <strong class="kpi-value ok" id="kpiAvailableProducts">0</strong>
+                </div>
+            </div>
+
+            <nav class="admin-tabs" role="tablist">
+                <button type="button" class="tab-btn active" data-tab="orders"><i class="fa-solid fa-receipt"></i> Comenzi</button>
+                <button type="button" class="tab-btn" data-tab="clients"><i class="fa-solid fa-users"></i> Clienți</button>
+                <button type="button" class="tab-btn" data-tab="parts"><i class="fa-solid fa-microchip"></i> Piese & Stoc</button>
+                <button type="button" class="tab-btn" data-tab="products"><i class="fa-solid fa-tags"></i> De vânzare</button>
+            </nav>
+
+            <!-- Tab: Comenzi -->
+            <div class="tab-panel active" id="tab-orders">
+                <div class="admin-card">
+                    <div class="panel-head">
+                        <h2>Comenzi de pe site</h2>
+                        <select id="orderStatusFilter" class="compact-input">
+                            <option value="all">Toate statusurile</option>
+                            <option value="noua">Nouă</option>
+                            <option value="contactat">Contactat</option>
+                            <option value="in_lucru">În lucru</option>
+                            <option value="finalizata">Finalizată</option>
+                            <option value="anulata">Anulată</option>
+                        </select>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Cod</th>
+                                    <th>Produs</th>
+                                    <th>Client</th>
+                                    <th>Livrare</th>
+                                    <th>Status</th>
+                                    <th>Acțiuni</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ordersTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Clienți -->
+            <div class="tab-panel" id="tab-clients">
+                <div class="split-layout">
+                    <div class="admin-card">
+                        <h2>Adaugă client</h2>
+                        <form id="clientForm" class="admin-form">
+                            <input type="text" id="clientName" placeholder="Nume complet" required>
+                            <input type="tel" id="clientPhone" placeholder="Telefon" required>
+                            <input type="email" id="clientEmail" placeholder="Email (opțional)">
+                            <input type="text" id="clientDevice" placeholder="Dispozitiv / Istoric (ex: iPhone 13 - baterie)">
+                            <textarea id="clientNotes" rows="2" placeholder="Observații..."></textarea>
+                            <button type="submit" class="btn-primary">Salvează client</button>
+                        </form>
+                    </div>
+                    <div class="admin-card">
+                        <div class="panel-head">
+                            <h2>Listă clienți</h2>
+                            <input type="search" id="clientSearch" class="compact-input" placeholder="Caută nume sau telefon...">
+                        </div>
+                        <div class="table-wrap">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>Nume</th>
+                                        <th>Contact</th>
+                                        <th>Dispozitiv / Istoric</th>
+                                        <th>Acțiuni</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="clientsTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Piese & Stoc -->
+            <div class="tab-panel" id="tab-parts">
+                <div class="split-layout">
+                    <div class="admin-card">
+                        <h2>Adaugă piesă în stoc</h2>
+                        <form id="partForm" class="admin-form">
+                            <input type="text" id="partName" placeholder="Nume piesă (ex: Display iPhone 13 OLED)" required>
+                            <input type="text" id="partModel" placeholder="Model compatibil">
+                            <input type="text" id="partSupplier" placeholder="Furnizor (ex: GSMNet)">
+                            <div class="form-row-2">
+                                <input type="number" step="0.01" min="0" id="partBuyPrice" placeholder="Preț achiziție (Lei)">
+                                <input type="number" step="0.01" min="0" id="partInstallPrice" placeholder="Preț cu montaj (Lei)">
+                            </div>
+                            <div class="form-row-2">
+                                <input type="number" min="0" id="partQty" placeholder="Cantitate" value="1" required>
+                                <input type="number" min="0" id="partMinStock" placeholder="Alertă stoc minim" value="2" required>
+                            </div>
+                            <button type="submit" class="btn-primary">Adaugă piesă</button>
+                        </form>
+                    </div>
+                    <div class="admin-card">
+                        <div class="panel-head">
+                            <h2>Stoc piese</h2>
+                            <input type="search" id="partSearch" class="compact-input" placeholder="Caută piesă sau model...">
+                        </div>
+                        <div class="table-wrap">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>Piesă</th>
+                                        <th>Furnizor</th>
+                                        <th>Preț (Achiz. / Montaj)</th>
+                                        <th>Stoc</th>
+                                        <th>Acțiuni</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="partsTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Produse "De vânzare" -->
+            <div class="tab-panel" id="tab-products">
+                <div class="split-layout">
+                    <div class="admin-card">
+                        <h2>Publică produs „De vânzare”</h2>
+                        <form id="productForm" class="admin-form">
+                            <input type="text" id="prodTitle" placeholder="Titlu (ex: iPhone 13 128GB Midnight)" required>
+                            <div class="form-row-2">
+                                <select id="prodCategory">
+                                    <option value="Telefon">Telefon</option>
+                                    <option value="Laptop">Laptop</option>
+                                    <option value="PC">PC</option>
+                                    <option value="Consolă">Consolă</option>
+                                    <option value="Componente">Componente</option>
+                                </select>
+                                <select id="prodCondition">
+                                    <option value="Refurbished">Refurbished</option>
+                                    <option value="SH Testat">SH Testat</option>
+                                    <option value="Nou">Nou</option>
+                                </select>
+                            </div>
+                            <div class="form-row-2">
+                                <input type="number" min="0" id="prodPrice" placeholder="Preț (Lei)" required>
+                                <input type="text" id="prodWarranty" placeholder="Garanție" value="6 luni garanție">
+                            </div>
+                            <input type="text" id="prodSpecs" placeholder="Specificații scurte (ex: Baterie 92%, FaceID OK, cutie)">
+                            <label class="file-label">
+                                <span>Poză produs (opțional, max 4MB)</span>
+                                <input type="file" id="prodImageFile" accept="image/*">
+                            </label>
+                            <button type="submit" id="prodSubmitBtn" class="btn-primary">Publică pe site</button>
+                        </form>
+                    </div>
+                    <div class="admin-card">
+                        <div class="panel-head">
+                            <h2>Produse publicate</h2>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>Produs</th>
+                                        <th>Preț</th>
+                                        <th>Status pe site</th>
+                                        <th>Acțiuni</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="productsTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="admin.js"></script>
+</body>
+</html>

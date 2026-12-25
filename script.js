@@ -249,5 +249,216 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     });
+
+    // ======================================================================
+    // "De vânzare" Catalog & Order Modal Logic
+    // ======================================================================
+    const forSaleGrid = document.getElementById('forSaleGrid');
+    const forSaleFilters = document.getElementById('forSaleFilters');
+    const orderModal = document.getElementById('orderModal');
+    const orderModalClose = document.getElementById('orderModalClose');
+    const orderForm = document.getElementById('orderForm');
+    const orderFormActions = document.getElementById('orderFormActions');
+    const orderSuccessState = document.getElementById('orderSuccessState');
+    const orderSuccessDetails = document.getElementById('orderSuccessDetails');
+    const orderWhatsappBtn = document.getElementById('orderWhatsappBtn');
+    const orderSelectedProduct = document.getElementById('orderSelectedProduct');
+
+    let allProducts = [];
+    let activeCategory = 'all';
+
+    function escapeText(value = '') {
+        return String(value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    function getStatusBadge(status) {
+        if (status === 'reserved') return { label: 'Rezervat', cls: 'status-reserved' };
+        if (status === 'sold') return { label: 'Vândut', cls: 'status-sold' };
+        return { label: 'Disponibil', cls: 'status-available' };
+    }
+
+    function renderProducts() {
+        if (!forSaleGrid) return;
+
+        const filtered = activeCategory === 'all'
+            ? allProducts
+            : allProducts.filter((p) => (p.category || '').toLowerCase() === activeCategory.toLowerCase());
+
+        if (filtered.length === 0) {
+            forSaleGrid.innerHTML = `
+                <div class="for-sale-empty glass-card">
+                    <i class="fa-solid fa-box-open text-accent"></i>
+                    <p>Momentan nu sunt produse afișate în această categorie. Scrie-ne pe WhatsApp sau prin formular pentru oferte disponibile!</p>
+                    <a href="#contact" class="btn btn-secondary">Întreabă pe Alinutz</a>
+                </div>
+            `;
+            return;
+        }
+
+        forSaleGrid.innerHTML = filtered.map((product) => {
+            const badge = getStatusBadge(product.status);
+            const isSold = product.status === 'sold';
+            const btnLabel = product.status === 'reserved' ? 'Întreabă disponibilitate' : (isSold ? 'Vândut' : 'Comandă / Rezervă');
+            const imgHtml = product.image_url
+                ? `<img src="${escapeText(product.image_url)}" alt="${escapeText(product.title)}" loading="lazy">`
+                : `<div class="product-image-placeholder"><i class="fa-solid fa-mobile-screen-button"></i></div>`;
+
+            return `
+                <article class="product-card glass-card">
+                    <div class="product-image-wrap">
+                        ${imgHtml}
+                        <span class="product-status-badge ${badge.cls}">${badge.label}</span>
+                    </div>
+                    <div class="product-body">
+                        <div class="product-meta">
+                            <span>${escapeText(product.category || 'Dispozitiv')}</span>
+                            <span>${escapeText(product.condition || 'Verificat')}</span>
+                        </div>
+                        <h3 class="product-title">${escapeText(product.title)}</h3>
+                        ${product.specs ? `<p class="product-specs">${escapeText(product.specs)}</p>` : ''}
+                        ${product.warranty ? `<div class="product-warranty"><i class="fa-solid fa-shield-halved"></i> ${escapeText(product.warranty)}</div>` : ''}
+                        <div class="product-footer">
+                            <span class="product-price">${Number(product.price_lei || 0)} Lei</span>
+                            <button type="button" class="btn btn-primary btn-order-product" data-id="${escapeText(product.id)}" ${isSold ? 'disabled' : ''}>
+                                ${btnLabel}
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }).join('');
+
+        forSaleGrid.querySelectorAll('.btn-order-product').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const product = allProducts.find((p) => String(p.id) === btn.dataset.id);
+                if (product) openOrderModal(product);
+            });
+        });
+    }
+
+    function openOrderModal(product) {
+        if (!orderModal || !orderForm) return;
+        orderForm.reset();
+        if (orderFormActions) orderFormActions.style.display = 'block';
+        if (orderSuccessState) orderSuccessState.style.display = 'none';
+
+        document.getElementById('orderProductId').value = product.id || '';
+        document.getElementById('orderProductTitle').value = product.title || '';
+        document.getElementById('orderProductPrice').value = product.price_lei ?? '';
+
+        if (orderSelectedProduct) {
+            orderSelectedProduct.innerHTML = `
+                <span>${escapeText(product.title)}</span>
+                <span class="text-accent">${Number(product.price_lei || 0)} Lei</span>
+            `;
+        }
+
+        orderModal.classList.add('open');
+        orderModal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeOrderModal() {
+        if (!orderModal) return;
+        orderModal.classList.remove('open');
+        orderModal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+    }
+
+    if (orderModalClose) {
+        orderModalClose.addEventListener('click', closeOrderModal);
+    }
+
+    if (orderModal) {
+        orderModal.addEventListener('click', (e) => {
+            if (e.target === orderModal) closeOrderModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && orderModal.classList.contains('open')) {
+                closeOrderModal();
+            }
+        });
+    }
+
+    if (forSaleFilters) {
+        forSaleFilters.querySelectorAll('.filter-pill').forEach((pill) => {
+            pill.addEventListener('click', () => {
+                forSaleFilters.querySelectorAll('.filter-pill').forEach((p) => p.classList.remove('active'));
+                pill.classList.add('active');
+                activeCategory = pill.dataset.category || 'all';
+                renderProducts();
+            });
+        });
+    }
+
+    if (orderForm) {
+        orderForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const submitBtn = document.getElementById('orderSubmitBtn');
+            const originalHtml = submitBtn.innerHTML;
+            submitBtn.innerHTML = 'Se trimite comanda... <i class="fa-solid fa-spinner fa-spin"></i>';
+            submitBtn.disabled = true;
+
+            const payload = {
+                productId: document.getElementById('orderProductId').value,
+                productTitle: document.getElementById('orderProductTitle').value,
+                productPrice: document.getElementById('orderProductPrice').value,
+                nume: document.getElementById('orderName').value,
+                telefon: document.getElementById('orderPhone').value,
+                email: document.getElementById('orderEmail').value,
+                deliveryMethod: document.getElementById('orderDelivery').value,
+                mesaj: document.getElementById('orderNotes').value,
+            };
+
+            try {
+                const res = await fetch('/api/orders', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify(payload),
+                });
+                const result = await res.json();
+                if (!res.ok || !result.success) {
+                    alert(result.error || 'Nu am putut trimite comanda. Încearcă din nou.');
+                    return;
+                }
+
+                if (orderFormActions) orderFormActions.style.display = 'none';
+                if (orderSuccessState) orderSuccessState.style.display = 'flex';
+                if (orderSuccessDetails) {
+                    orderSuccessDetails.textContent = `Cod comandă: ${result.orderCode}. Alinutz a primit cererea ta și te va contacta în curând.`;
+                }
+                if (orderWhatsappBtn) {
+                    const waText = encodeURIComponent(`Salut Alinutz! Am plasat comanda ${result.orderCode} pentru "${payload.productTitle}".`);
+                    orderWhatsappBtn.href = `https://wa.me/40730381465?text=${waText}`;
+                }
+            } catch {
+                alert('Eroare de rețea. Verifică conexiunea și încearcă din nou.');
+            } finally {
+                submitBtn.innerHTML = originalHtml;
+                submitBtn.disabled = false;
+            }
+        });
+    }
+
+    async function loadForSaleProducts() {
+        if (!forSaleGrid) return;
+        try {
+            const res = await fetch('/api/products');
+            if (!res.ok) throw new Error('HTTP error');
+            const data = await res.json();
+            allProducts = Array.isArray(data.products) ? data.products : [];
+            renderProducts();
+        } catch {
+            allProducts = [];
+            renderProducts();
+        }
+    }
+
+    loadForSaleProducts();
 });
 

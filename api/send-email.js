@@ -1,41 +1,9 @@
 const { Resend } = require('resend');
+const { escapeHtml, normalizeText, isValidEmail, getRequestBody } = require('./_lib/http');
 
 const CONTACT_EMAIL_TO = process.env.CONTACT_EMAIL_TO || 'alinutzservice@gmail.com';
 const RESEND_FROM = process.env.RESEND_FROM || 'Alinutz Service <onboarding@resend.dev>';
 const recipients = CONTACT_EMAIL_TO.split(',').map((email) => email.trim()).filter(Boolean);
-
-function escapeHtml(value = '') {
-  return String(value)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
-}
-
-function normalizeText(value = '') {
-  return String(value).trim();
-}
-
-function isValidEmail(email) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-}
-
-function getRequestBody(req) {
-  if (!req.body) {
-    return {};
-  }
-
-  if (typeof req.body !== 'string') {
-    return req.body;
-  }
-
-  try {
-    return JSON.parse(req.body);
-  } catch {
-    return null;
-  }
-}
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') {
@@ -101,7 +69,7 @@ module.exports = async (req, res) => {
           <p><strong>Mesaj:</strong></p>
           <div style="white-space: pre-wrap; padding: 12px; background: #f3f4f6; border-radius: 8px;">${escapeHtml(mesaj)}</div>
         </div>
-      `
+      `,
     });
 
     if (error) {
