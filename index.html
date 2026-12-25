@@ -539,40 +539,116 @@
                     </div>
                     
                     <div class="contact-form-container">
-                        <form class="contact-form" id="contactForm">
-                            <h3>Trimite un mesaj</h3>
-                            
-                            <div class="form-group">
-                                <input type="text" id="name" placeholder="Numele tău" required>
-                            </div>
-                            <div class="form-group">
-                                <input type="tel" id="phone" placeholder="Număr de telefon" required>
-                            </div>
-                            <div class="form-group">
-                                <input type="email" id="email" placeholder="Email-ul tău" required>
-                            </div>
-                            <div class="form-group">
-                                <input type="text" id="device" placeholder="Dispozitiv / Model" required>
-                            </div>
-                            <div class="form-group">
-                                <textarea id="message" rows="4" placeholder="Descrie problema..." required></textarea>
-                            </div>
-                            <div class="form-actions" id="formActions">
-                                <button type="submit" id="submitBtn" class="btn btn-primary w-100">
-                                    Trimite Mesajul <i class="fa-solid fa-paper-plane"></i>
-                                </button>
-                                <p class="gdpr-note">Prin trimiterea formularului ești de acord cu prelucrarea datelor tale strict pentru a-ți răspunde la solicitare.</p>
-                            </div>
+                        <div class="contact-mode-tabs" role="tablist" aria-label="Tip solicitare">
+                            <button type="button" class="contact-tab-btn active" data-target="repairFormWrap" role="tab" aria-selected="true">
+                                <i class="fa-solid fa-screwdriver-wrench"></i> Comandă reparație
+                            </button>
+                            <button type="button" class="contact-tab-btn" data-target="questionFormWrap" role="tab" aria-selected="false">
+                                <i class="fa-regular fa-circle-question"></i> Întrebare rapidă
+                            </button>
+                        </div>
 
-                            <div class="form-success-state" id="formSuccessState" style="display: none;">
-                                <div class="btn-success-msg">
-                                    Solicitare Trimisă! &#10003;
+                        <!-- Formular 1: Comandă reparație (intră în Dashboard + Email + Confirmare client) -->
+                        <div id="repairFormWrap" class="contact-tab-panel active">
+                            <form class="contact-form" id="repairForm">
+                                <h3>Programează o reparație</h3>
+
+                                <div class="form-group">
+                                    <input type="text" id="repairName" placeholder="Numele tău" required>
                                 </div>
-                                <button type="button" id="resendBtn" class="btn-resend">
-                                    <i class="fa-solid fa-rotate-left"></i> Trimite iar
-                                </button>
-                            </div>
-                        </form>
+                                <div class="form-group">
+                                    <input type="tel" id="repairPhone" placeholder="Număr de telefon" required>
+                                </div>
+                                <div class="form-group">
+                                    <input type="email" id="repairEmail" placeholder="Email-ul tău" required>
+                                </div>
+                                <div class="form-row-2">
+                                    <div class="form-group">
+                                        <select id="repairCategory" required>
+                                            <option value="Telefon">Telefon</option>
+                                            <option value="Laptop">Laptop</option>
+                                            <option value="PC">PC</option>
+                                            <option value="Consolă">Consolă</option>
+                                            <option value="Altul">Alt dispozitiv</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <select id="repairService" required>
+                                            <option value="Înlocuire display">Înlocuire display</option>
+                                            <option value="Înlocuire baterie">Înlocuire baterie</option>
+                                            <option value="Mentenanță / Curățare">Mentenanță / Curățare</option>
+                                            <option value="Mufă încărcare / Hardware">Mufă încărcare / Hardware</option>
+                                            <option value="Diagnosticare / Altă problemă">Diagnosticare / Altă problemă</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <input type="text" id="repairDevice" placeholder="Model exact (ex: iPhone 13, Lenovo Legion 5)" required>
+                                </div>
+                                <div class="form-group">
+                                    <select id="repairDelivery" required>
+                                        <option value="Predare în service (Fântânele / Iași)">Aduc dispozitivul în service (Fântânele / Iași)</option>
+                                        <option value="Trimitere prin curier">Trimit dispozitivul prin curier</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <textarea id="repairMessage" rows="3" placeholder="Descrie pe scurt problema..." required></textarea>
+                                </div>
+                                <div class="form-actions" id="repairFormActions">
+                                    <button type="submit" id="repairSubmitBtn" class="btn btn-primary w-100">
+                                        Trimite Comanda de Reparație <i class="fa-solid fa-paper-plane"></i>
+                                    </button>
+                                    <p class="gdpr-note">Primești codul de reparație pe email, iar Alinutz te contactează pentru confirmare și preț exact.</p>
+                                </div>
+
+                                <div class="form-success-state" id="repairSuccessState" style="display: none;">
+                                    <div class="btn-success-msg" id="repairSuccessText">
+                                        Comandă de reparație înregistrată! &#10003;
+                                    </div>
+                                    <a href="#" target="_blank" rel="noopener noreferrer" id="repairWhatsappBtn" class="btn btn-primary w-100">
+                                        <i class="fa-brands fa-whatsapp"></i> Vorbește cu Alinutz pe WhatsApp
+                                    </a>
+                                    <button type="button" id="repairResendBtn" class="btn-resend">
+                                        <i class="fa-solid fa-rotate-left"></i> Trimite altă cerere
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Formular 2: Întrebare rapidă (doar email de contact) -->
+                        <div id="questionFormWrap" class="contact-tab-panel" style="display: none;">
+                            <form class="contact-form" id="contactForm">
+                                <h3>Ai o întrebare? Scrie-ne</h3>
+                                
+                                <div class="form-group">
+                                    <input type="text" id="name" placeholder="Numele tău" required>
+                                </div>
+                                <div class="form-group">
+                                    <input type="tel" id="phone" placeholder="Număr de telefon" required>
+                                </div>
+                                <div class="form-group">
+                                    <input type="email" id="email" placeholder="Email-ul tău" required>
+                                </div>
+                                <div class="form-group">
+                                    <textarea id="message" rows="4" placeholder="Întrebarea ta..." required></textarea>
+                                </div>
+                                <div class="form-actions" id="formActions">
+                                    <button type="submit" id="submitBtn" class="btn btn-primary w-100">
+                                        Trimite Întrebarea <i class="fa-solid fa-paper-plane"></i>
+                                    </button>
+                                    <p class="gdpr-note">Prin trimiterea formularului ești de acord cu prelucrarea datelor tale strict pentru a-ți răspunde la întrebare.</p>
+                                </div>
+
+                                <div class="form-success-state" id="formSuccessState" style="display: none;">
+                                    <div class="btn-success-msg">
+                                        Întrebare Trimisă! &#10003;
+                                    </div>
+                                    <button type="button" id="resendBtn" class="btn-resend">
+                                        <i class="fa-solid fa-rotate-left"></i> Trimite altă întrebare
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
                     </div>
                 </div>
             </div>

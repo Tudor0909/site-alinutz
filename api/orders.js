@@ -30,6 +30,7 @@ module.exports = async (req, res) => {
   const nume = normalizeText(body.nume);
   const telefon = normalizeText(body.telefon);
   const email = normalizeText(body.email).toLowerCase();
+  const orderType = normalizeText(body.orderType) === 'repair' ? 'repair' : 'product';
   const productId = normalizeText(body.productId) || null;
   const productTitle = normalizeText(body.productTitle);
   const deliveryMethod = normalizeText(body.deliveryMethod) || 'Ridicare din service';
@@ -108,20 +109,27 @@ module.exports = async (req, res) => {
 
   if (process.env.RESEND_API_KEY) {
     const resend = new Resend(process.env.RESEND_API_KEY);
-    const priceLabel = resolvedPrice !== null ? `${resolvedPrice} Lei` : 'De confirmat';
+    const priceLabel = resolvedPrice !== null ? `${resolvedPrice} Lei` : (orderType === 'repair' ? 'Se confirmă după evaluare' : 'De confirmat');
+    const isRepair = orderType === 'repair';
+    const subjectLine = isRepair
+      ? `Comandă reparație ${orderCode}: ${resolvedTitle} (${nume})`
+      : `Comandă nouă ${orderCode}: ${resolvedTitle} (${nume})`;
+    const headingLine = isRepair
+      ? `Cerere nouă de reparație (${escapeHtml(orderCode)})`
+      : `Comandă nouă pe site (${escapeHtml(orderCode)})`;
 
     try {
       const { error } = await resend.emails.send({
         from: RESEND_FROM,
         to: recipients,
         replyTo: email,
-        subject: `Comandă nouă ${orderCode}: ${resolvedTitle} (${nume})`,
+        subject: subjectLine,
         html: `
           <div style="font-family: Arial, sans-serif; padding: 20px; color: #111827; max-width: 600px;">
-            <h2 style="margin: 0 0 12px; color: #0ea5e9;">Comandă nouă pe site (${escapeHtml(orderCode)})</h2>
+            <h2 style="margin: 0 0 12px; color: #0ea5e9;">${headingLine}</h2>
             <p style="margin: 0 0 16px; color: #4b5563;">Trimisă la ${escapeHtml(submittedAt)}</p>
             <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px;">
-              <tr><td style="padding: 8px 0; border-bottom: 1px solid #e5e7eb;"><strong>Produs:</strong></td><td style="padding: 8px 0; border-bottom: 1px solid #e5e7eb;">${escapeHtml(resolvedTitle)}</td></tr>
+              <tr><td style="padding: 8px 0; border-bottom: 1px solid #e5e7eb;"><strong>${isRepair ? 'Reparație / Dispozitiv:' : 'Produs:'}</strong></td><td style="padding: 8px 0; border-bottom: 1px solid #e5e7eb;">${escapeHtml(resolvedTitle)}</td></tr>
               <tr><td style="padding: 8px 0; border-bottom: 1px solid #e5e7eb;"><strong>Preț:</strong></td><td style="padding: 8px 0; border-bottom: 1px solid #e5e7eb;">${escapeHtml(priceLabel)}</td></tr>
               <tr><td style="padding: 8px 0; border-bottom: 1px solid #e5e7eb;"><strong>Livrare:</strong></td><td style="padding: 8px 0; border-bottom: 1px solid #e5e7eb;">${escapeHtml(deliveryMethod)}</td></tr>
               <tr><td style="padding: 8px 0; border-bottom: 1px solid #e5e7eb;"><strong>Client:</strong></td><td style="padding: 8px 0; border-bottom: 1px solid #e5e7eb;">${escapeHtml(nume)}</td></tr>

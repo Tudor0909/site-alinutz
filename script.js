@@ -114,7 +114,93 @@ document.addEventListener('DOMContentLoaded', () => {
         revealOnScroll.observe(el);
     });
 
-    // Contact Form Logic (Resend API prin Vercel Serverless Function)
+    // Contact Tabs & Repair Order Form vs Quick Question Form
+    const contactTabBtns = document.querySelectorAll('.contact-tab-btn');
+    contactTabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            contactTabBtns.forEach((b) => {
+                b.classList.remove('active');
+                b.setAttribute('aria-selected', 'false');
+            });
+            document.querySelectorAll('.contact-tab-panel').forEach((p) => {
+                p.style.display = 'none';
+            });
+            btn.classList.add('active');
+            btn.setAttribute('aria-selected', 'true');
+            const targetPanel = document.getElementById(btn.dataset.target);
+            if (targetPanel) targetPanel.style.display = 'block';
+        });
+    });
+
+    const repairForm = document.getElementById('repairForm');
+    if (repairForm) {
+        const repairFormActions = document.getElementById('repairFormActions');
+        const repairSuccessState = document.getElementById('repairSuccessState');
+        const repairSuccessText = document.getElementById('repairSuccessText');
+        const repairWhatsappBtn = document.getElementById('repairWhatsappBtn');
+        const repairResendBtn = document.getElementById('repairResendBtn');
+
+        repairForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const submitBtn = document.getElementById('repairSubmitBtn');
+            const originalHtml = submitBtn.innerHTML;
+            submitBtn.innerHTML = 'Se trimite... <i class="fa-solid fa-spinner fa-spin"></i>';
+            submitBtn.disabled = true;
+
+            const category = document.getElementById('repairCategory').value;
+            const service = document.getElementById('repairService').value;
+            const device = document.getElementById('repairDevice').value;
+            const productTitle = `Reparație ${category}: ${device} (${service})`;
+
+            const payload = {
+                orderType: 'repair',
+                productTitle,
+                nume: document.getElementById('repairName').value,
+                telefon: document.getElementById('repairPhone').value,
+                email: document.getElementById('repairEmail').value,
+                deliveryMethod: document.getElementById('repairDelivery').value,
+                mesaj: document.getElementById('repairMessage').value,
+            };
+
+            try {
+                const res = await fetch('/api/orders', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify(payload),
+                });
+                const result = await res.json();
+                if (!res.ok || !result.success) {
+                    alert(result.error || 'A apărut o eroare. Încearcă din nou.');
+                    return;
+                }
+
+                if (repairFormActions) repairFormActions.style.display = 'none';
+                if (repairSuccessState) repairSuccessState.style.display = 'flex';
+                if (repairSuccessText) {
+                    repairSuccessText.textContent = `Cerere înregistrată (${result.orderCode}) ✓`;
+                }
+                if (repairWhatsappBtn) {
+                    const waText = encodeURIComponent(`Salut Alinutz! Am trimis cererea de reparație ${result.orderCode} pentru "${productTitle}".`);
+                    repairWhatsappBtn.href = `https://wa.me/40730381465?text=${waText}`;
+                }
+                repairForm.reset();
+            } catch {
+                alert('Eroare de rețea. Verifică conexiunea la internet.');
+            } finally {
+                submitBtn.innerHTML = originalHtml;
+                submitBtn.disabled = false;
+            }
+        });
+
+        if (repairResendBtn && repairFormActions && repairSuccessState) {
+            repairResendBtn.addEventListener('click', () => {
+                repairSuccessState.style.display = 'none';
+                repairFormActions.style.display = 'block';
+            });
+        }
+    }
+
+    // Quick Question Form Logic (Resend API prin Vercel Serverless Function)
     const contactForm = document.getElementById('contactForm');
     if (contactForm) {
         const formActions = document.getElementById('formActions');
@@ -127,7 +213,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const nume = document.getElementById('name').value;
             const telefon = document.getElementById('phone').value;
             const email = document.getElementById('email').value;
-            const dispozitiv = document.getElementById('device').value;
             const mesaj = document.getElementById('message').value;
             const submitBtn = document.getElementById('submitBtn') || contactForm.querySelector('button[type="submit"]');
 
@@ -147,7 +232,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         nume: nume,
                         telefon: telefon,
                         email: email,
-                        dispozitiv: dispozitiv,
+                        dispozitiv: 'Întrebare rapidă de pe site',
                         mesaj: mesaj
                     })
                 });

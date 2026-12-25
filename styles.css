@@ -1809,6 +1809,60 @@ footer {
     text-align: center;
 }
 
+.contact-mode-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+    margin-bottom: 1.25rem;
+}
+
+.contact-tab-btn {
+    background: rgba(5, 11, 20, 0.7);
+    border: var(--border-glass);
+    color: var(--text-secondary);
+    padding: 0.75rem 0.9rem;
+    border-radius: 10px;
+    font-family: var(--font-body);
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    transition: var(--transition-fast);
+}
+
+.contact-tab-btn.active {
+    background: rgba(37, 99, 235, 0.22);
+    border-color: rgba(0, 240, 255, 0.45);
+    color: var(--text-primary);
+}
+
+.form-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+}
+
+.contact-form select {
+    width: 100%;
+    padding: 0.95rem 1rem;
+    background: rgba(5, 11, 20, 0.7);
+    border: var(--border-glass);
+    border-radius: 10px;
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+}
+
+@media (max-width: 520px) {
+    .contact-mode-tabs,
+    .form-row-2 {
+        grid-template-columns: 1fr;
+    }
+}
+
 /* Order Modal */
 .order-modal-backdrop {
     position: fixed;

@@ -28,10 +28,10 @@ module.exports = async (req, res) => {
   const nume = normalizeText(body.nume);
   const telefon = normalizeText(body.telefon);
   const email = normalizeText(body.email).toLowerCase();
-  const dispozitiv = normalizeText(body.dispozitiv);
+  const dispozitiv = normalizeText(body.dispozitiv) || 'Întrebare generală';
   const mesaj = normalizeText(body.mesaj);
 
-  if (!nume || !telefon || !email || !dispozitiv || !mesaj) {
+  if (!nume || !telefon || !email || !mesaj) {
     return res.status(400).json({
       success: false,
       error: 'Toate campurile sunt obligatorii.',
