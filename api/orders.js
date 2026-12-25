@@ -36,10 +36,10 @@ module.exports = async (req, res) => {
   const deliveryMethod = normalizeText(body.deliveryMethod) || 'Ridicare din service';
   const notes = normalizeText(body.mesaj || body.notes);
 
-  if (!nume || !telefon || !email || !productTitle) {
+  if (!nume || !telefon || !email || !productTitle || !notes) {
     return res.status(400).json({
       success: false,
-      error: 'Numele, telefonul, emailul și produsul sunt obligatorii.',
+      error: 'Toate câmpurile sunt obligatorii.',
     });
   }
 
