@@ -1,7 +1,7 @@
 const { verifyAdminRequest } = require('../_lib/supabase');
 const { getRequestBody, normalizeText } = require('../_lib/http');
 
-const VALID_RESOURCES = new Set(['overview', 'orders', 'clients', 'parts', 'products', 'upload-image']);
+const VALID_RESOURCES = new Set(['overview', 'orders', 'clients', 'parts', 'products', 'upload-image', 'confirm-order-client']);
 const VALID_ORDER_STATUSES = new Set(['noua', 'contactat', 'in_lucru', 'finalizata', 'anulata']);
 const VALID_PRODUCT_STATUSES = new Set(['available', 'reserved', 'sold', 'hidden']);
 
@@ -95,6 +95,64 @@ module.exports = async (req, res) => {
 
       const { data: pub } = supabaseAdmin.storage.from('product-images').getPublicUrl(path);
       return res.status(200).json({ success: true, url: pub.publicUrl });
+    }
+
+    if (req.method === 'POST' && resource === 'confirm-order-client') {
+      const orderId = normalizeText(body.orderId);
+      if (!orderId) return res.status(400).json({ success: false, error: 'Lipsește ID-ul comenzii.' });
+
+      const { data: order, error: ordErr } = await supabaseAdmin
+        .from('orders')
+        .select('*')
+        .eq('id', orderId)
+        .single();
+
+      if (ordErr || !order) {
+        return res.status(404).json({ success: false, error: 'Comanda nu a fost găsită.' });
+      }
+
+      const cleanPhone = String(order.client_phone || '').replace(/[^\d+]/g, '') || order.client_phone;
+      let clientId = order.client_id;
+
+      if (!clientId && cleanPhone) {
+        const { data: existingClient } = await supabaseAdmin
+          .from('clients')
+          .select('id')
+          .eq('phone', cleanPhone)
+          .maybeSingle();
+
+        if (existingClient) {
+          clientId = existingClient.id;
+        }
+      }
+
+      if (!clientId) {
+        const { data: newClient, error: cliErr } = await supabaseAdmin
+          .from('clients')
+          .insert({
+            name: order.client_name,
+            phone: cleanPhone,
+            email: order.client_email || '',
+            device_history: `Comandă ${order.order_code}: ${order.product_title}`,
+            notes: order.notes || '',
+          })
+          .select('id')
+          .single();
+
+        if (cliErr) return res.status(500).json({ success: false, error: cliErr.message });
+        clientId = newClient.id;
+      }
+
+      const nextStatus = order.status === 'noua' ? 'contactat' : order.status;
+      const { data: updatedOrder, error: updErr } = await supabaseAdmin
+        .from('orders')
+        .update({ client_id: clientId, status: nextStatus })
+        .eq('id', orderId)
+        .select('*')
+        .single();
+
+      if (updErr) return res.status(500).json({ success: false, error: updErr.message });
+      return res.status(200).json({ success: true, order: updatedOrder, clientId });
     }
 
     if (req.method === 'POST') {

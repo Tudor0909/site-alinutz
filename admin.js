@@ -113,7 +113,12 @@ document.addEventListener('DOMContentLoaded', async () => {
                     </select>
                 </td>
                 <td>
-                    <button type="button" class="btn-danger btn-sm btn-del-item" data-res="orders" data-id="${esc(o.id)}"><i class="fa-solid fa-trash"></i></button>
+                    <div class="qty-controls">
+                        ${o.client_id
+                            ? '<span class="admin-pill" style="font-size:0.7rem;">Client ✓</span>'
+                            : `<button type="button" class="btn-primary btn-sm btn-confirm-client" data-id="${esc(o.id)}" title="Confirmă și adaugă la Clienți"><i class="fa-solid fa-user-plus"></i> Client</button>`}
+                        <button type="button" class="btn-danger btn-sm btn-del-item" data-res="orders" data-id="${esc(o.id)}"><i class="fa-solid fa-trash"></i></button>
+                    </div>
                 </td>
             </tr>
         `).join('') || '<tr><td colspan="6" class="muted">Nicio comandă găsită.</td></tr>';
@@ -276,6 +281,21 @@ document.addEventListener('DOMContentLoaded', async () => {
                 body: JSON.stringify({ id: qtyBtn.dataset.id, stock_qty: Number(qtyBtn.dataset.qty) }),
             });
             loadAllData();
+        }
+
+        const confirmClientBtn = e.target.closest('.btn-confirm-client');
+        if (confirmClientBtn) {
+            confirmClientBtn.disabled = true;
+            try {
+                await apiFetch('/api/admin/data?resource=confirm-order-client', {
+                    method: 'POST',
+                    body: JSON.stringify({ orderId: confirmClientBtn.dataset.id }),
+                });
+                loadAllData();
+            } catch (err) {
+                alert(err.message);
+                confirmClientBtn.disabled = false;
+            }
         }
     });
 

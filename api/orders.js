@@ -76,44 +76,12 @@ module.exports = async (req, res) => {
         }
       }
 
-      const cleanPhone = normalizePhone(telefon);
-      let clientId = null;
-
-      if (cleanPhone) {
-        const { data: existingClient } = await supabaseAdmin
-          .from('clients')
-          .select('id')
-          .eq('phone', cleanPhone)
-          .maybeSingle();
-
-        if (existingClient) {
-          clientId = existingClient.id;
-        }
-      }
-
-      if (!clientId) {
-        const { data: createdClient } = await supabaseAdmin
-          .from('clients')
-          .insert({
-            name: nume,
-            phone: cleanPhone || telefon,
-            email,
-            device_history: `Comandă produs: ${resolvedTitle}`,
-          })
-          .select('id')
-          .single();
-
-        if (createdClient) {
-          clientId = createdClient.id;
-        }
-      }
-
       const { error: orderErr } = await supabaseAdmin.from('orders').insert({
         order_code: orderCode,
         product_id: productId,
         product_title: resolvedTitle,
         product_price_lei: resolvedPrice,
-        client_id: clientId,
+        client_id: null,
         client_name: nume,
         client_phone: telefon,
         client_email: email,
