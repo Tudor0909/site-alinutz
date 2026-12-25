@@ -1,5 +1,6 @@
 const { Resend } = require('resend');
 const { escapeHtml, normalizeText, isValidEmail, getRequestBody } = require('./_lib/http');
+const { renderBrandedEmail } = require('./_lib/emailTemplate');
 
 const CONTACT_EMAIL_TO = process.env.CONTACT_EMAIL_TO || 'alinutzservice@gmail.com';
 const RESEND_FROM = process.env.RESEND_FROM || 'Alinutz Service <onboarding@resend.dev>';
@@ -53,23 +54,27 @@ module.exports = async (req, res) => {
   }).format(new Date());
 
   try {
+    const bodyHtml = `
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse: collapse; margin-bottom: 16px;">
+        <tr><td style="padding: 9px 0; border-bottom: 1px solid #e2e8f0; width: 140px;"><strong>Nume:</strong></td><td style="padding: 9px 0; border-bottom: 1px solid #e2e8f0;">${escapeHtml(nume)}</td></tr>
+        <tr><td style="padding: 9px 0; border-bottom: 1px solid #e2e8f0;"><strong>Telefon:</strong></td><td style="padding: 9px 0; border-bottom: 1px solid #e2e8f0;"><a href="tel:${escapeHtml(telefon)}" style="color: #2563eb; text-decoration: none;">${escapeHtml(telefon)}</a></td></tr>
+        <tr><td style="padding: 9px 0; border-bottom: 1px solid #e2e8f0;"><strong>Email:</strong></td><td style="padding: 9px 0; border-bottom: 1px solid #e2e8f0;"><a href="mailto:${escapeHtml(email)}" style="color: #2563eb; text-decoration: none;">${escapeHtml(email)}</a></td></tr>
+        <tr><td style="padding: 9px 0; border-bottom: 1px solid #e2e8f0;"><strong>Subiect / Tip:</strong></td><td style="padding: 9px 0; border-bottom: 1px solid #e2e8f0;">${escapeHtml(dispozitiv)}</td></tr>
+      </table>
+      <p style="margin: 0 0 6px;"><strong>Mesaj:</strong></p>
+      <div style="white-space: pre-wrap; padding: 12px 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;">${escapeHtml(mesaj)}</div>
+    `;
+
     const { data, error } = await resend.emails.send({
       from: RESEND_FROM,
       to: recipients,
       replyTo: email,
-      subject: `Mesaj nou de la ${nume} (${telefon}) - Alinutz Service`,
-      html: `
-        <div style="font-family: Arial, sans-serif; padding: 20px; color: #111827;">
-          <h2 style="margin: 0 0 16px;">Mesaj nou de pe site (Alinutz Service)</h2>
-          <p><strong>Trimis la:</strong> ${escapeHtml(submittedAt)}</p>
-          <p><strong>Nume:</strong> ${escapeHtml(nume)}</p>
-          <p><strong>Telefon:</strong> <a href="tel:${escapeHtml(telefon)}">${escapeHtml(telefon)}</a></p>
-          <p><strong>Email:</strong> <a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a></p>
-          <p><strong>Dispozitiv:</strong> ${escapeHtml(dispozitiv)}</p>
-          <p><strong>Mesaj:</strong></p>
-          <div style="white-space: pre-wrap; padding: 12px; background: #f3f4f6; border-radius: 8px;">${escapeHtml(mesaj)}</div>
-        </div>
-      `,
+      subject: `Întrebare nouă de la ${nume} (${telefon}) - Alinutz Service`,
+      html: renderBrandedEmail({
+        title: 'Întrebare nouă de pe site',
+        subtitle: `Trimisă la ${submittedAt}`,
+        bodyHtml,
+      }),
     });
 
     if (error) {

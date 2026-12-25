@@ -1,5 +1,6 @@
 const { Resend } = require('resend');
 const { escapeHtml, getRequestBody } = require('./_lib/http');
+const { renderBrandedEmail } = require('./_lib/emailTemplate');
 
 const CONTACT_EMAIL_TO = process.env.CONTACT_EMAIL_TO || 'alinutzservice@gmail.com';
 const RESEND_FROM = process.env.RESEND_FROM || 'Alinutz Service <comenzi@alinutzservice.ro>';
@@ -40,21 +41,24 @@ module.exports = async (req, res) => {
     const subject = received.subject || event.data.subject || '(Fără subiect)';
 
     const resend = new Resend(process.env.RESEND_API_KEY);
+    const bodyHtml = `
+      <div style="padding: 12px 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 16px; font-size: 13px;">
+        <strong>De la:</strong> ${escapeHtml(fromAddr)}<br>
+        <strong>Către:</strong> ${escapeHtml(toList.join(', '))}<br>
+        <strong>Subiect:</strong> ${escapeHtml(subject)}
+      </div>
+      <div>${received.html || `<pre style="white-space: pre-wrap; font-family: inherit;">${escapeHtml(received.text || '')}</pre>`}</div>
+    `;
+
     const { error } = await resend.emails.send({
       from: RESEND_FROM,
       to: recipients,
       replyTo: fromAddr,
       subject: `[Inbox ${toList.join(', ') || 'alinutzservice.ro'}] ${subject}`,
-      html: `
-        <div style="font-family: Arial, sans-serif; padding: 16px; color: #111827;">
-          <div style="padding: 12px; background: #f3f4f6; border-radius: 8px; margin-bottom: 16px; font-size: 13px;">
-            <strong>De la:</strong> ${escapeHtml(fromAddr)}<br>
-            <strong>Către:</strong> ${escapeHtml(toList.join(', '))}<br>
-            <strong>Subiect:</strong> ${escapeHtml(subject)}
-          </div>
-          <div>${received.html || `<pre style="white-space: pre-wrap;">${escapeHtml(received.text || '')}</pre>`}</div>
-        </div>
-      `,
+      html: renderBrandedEmail({
+        title: 'Email primit pe domeniul alinutzservice.ro',
+        bodyHtml,
+      }),
     });
 
     if (error) {

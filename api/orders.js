@@ -1,5 +1,6 @@
 const { Resend } = require('resend');
 const { escapeHtml, normalizeText, isValidEmail, getRequestBody } = require('./_lib/http');
+const { renderBrandedEmail } = require('./_lib/emailTemplate');
 const { getSupabaseAdmin } = require('./_lib/supabase');
 
 const CONTACT_EMAIL_TO = process.env.CONTACT_EMAIL_TO || 'alinutzservice@gmail.com';
@@ -119,26 +120,28 @@ module.exports = async (req, res) => {
       : `Comandă nouă pe site (${escapeHtml(orderCode)})`;
 
     try {
+      const adminBodyHtml = `
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse: collapse; margin-bottom: 16px;">
+          <tr><td style="padding: 9px 0; border-bottom: 1px solid #e2e8f0; width: 150px;"><strong>${isRepair ? 'Reparație / Dispozitiv:' : 'Produs:'}</strong></td><td style="padding: 9px 0; border-bottom: 1px solid #e2e8f0;">${escapeHtml(resolvedTitle)}</td></tr>
+          <tr><td style="padding: 9px 0; border-bottom: 1px solid #e2e8f0;"><strong>Preț:</strong></td><td style="padding: 9px 0; border-bottom: 1px solid #e2e8f0;">${escapeHtml(priceLabel)}</td></tr>
+          <tr><td style="padding: 9px 0; border-bottom: 1px solid #e2e8f0;"><strong>Predare / Livrare:</strong></td><td style="padding: 9px 0; border-bottom: 1px solid #e2e8f0;">${escapeHtml(deliveryMethod)}</td></tr>
+          <tr><td style="padding: 9px 0; border-bottom: 1px solid #e2e8f0;"><strong>Client:</strong></td><td style="padding: 9px 0; border-bottom: 1px solid #e2e8f0;">${escapeHtml(nume)}</td></tr>
+          <tr><td style="padding: 9px 0; border-bottom: 1px solid #e2e8f0;"><strong>Telefon:</strong></td><td style="padding: 9px 0; border-bottom: 1px solid #e2e8f0;"><a href="tel:${escapeHtml(telefon)}" style="color: #2563eb; text-decoration: none;">${escapeHtml(telefon)}</a></td></tr>
+          <tr><td style="padding: 9px 0; border-bottom: 1px solid #e2e8f0;"><strong>Email:</strong></td><td style="padding: 9px 0; border-bottom: 1px solid #e2e8f0;"><a href="mailto:${escapeHtml(email)}" style="color: #2563eb; text-decoration: none;">${escapeHtml(email)}</a></td></tr>
+        </table>
+        ${notes ? `<p style="margin: 0 0 6px;"><strong>Detalii / Observații client:</strong></p><div style="white-space: pre-wrap; padding: 12px 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;">${escapeHtml(notes)}</div>` : ''}
+      `;
+
       const { error } = await resend.emails.send({
         from: RESEND_FROM,
         to: recipients,
         replyTo: email,
         subject: subjectLine,
-        html: `
-          <div style="font-family: Arial, sans-serif; padding: 20px; color: #111827; max-width: 600px;">
-            <h2 style="margin: 0 0 12px; color: #0ea5e9;">${headingLine}</h2>
-            <p style="margin: 0 0 16px; color: #4b5563;">Trimisă la ${escapeHtml(submittedAt)}</p>
-            <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px;">
-              <tr><td style="padding: 8px 0; border-bottom: 1px solid #e5e7eb;"><strong>${isRepair ? 'Reparație / Dispozitiv:' : 'Produs:'}</strong></td><td style="padding: 8px 0; border-bottom: 1px solid #e5e7eb;">${escapeHtml(resolvedTitle)}</td></tr>
-              <tr><td style="padding: 8px 0; border-bottom: 1px solid #e5e7eb;"><strong>Preț:</strong></td><td style="padding: 8px 0; border-bottom: 1px solid #e5e7eb;">${escapeHtml(priceLabel)}</td></tr>
-              <tr><td style="padding: 8px 0; border-bottom: 1px solid #e5e7eb;"><strong>Livrare:</strong></td><td style="padding: 8px 0; border-bottom: 1px solid #e5e7eb;">${escapeHtml(deliveryMethod)}</td></tr>
-              <tr><td style="padding: 8px 0; border-bottom: 1px solid #e5e7eb;"><strong>Client:</strong></td><td style="padding: 8px 0; border-bottom: 1px solid #e5e7eb;">${escapeHtml(nume)}</td></tr>
-              <tr><td style="padding: 8px 0; border-bottom: 1px solid #e5e7eb;"><strong>Telefon:</strong></td><td style="padding: 8px 0; border-bottom: 1px solid #e5e7eb;"><a href="tel:${escapeHtml(telefon)}">${escapeHtml(telefon)}</a></td></tr>
-              <tr><td style="padding: 8px 0; border-bottom: 1px solid #e5e7eb;"><strong>Email:</strong></td><td style="padding: 8px 0; border-bottom: 1px solid #e5e7eb;"><a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a></td></tr>
-            </table>
-            ${notes ? `<p><strong>Observații client:</strong></p><div style="white-space: pre-wrap; padding: 12px; background: #f3f4f6; border-radius: 8px;">${escapeHtml(notes)}</div>` : ''}
-          </div>
-        `,
+        html: renderBrandedEmail({
+          title: headingLine,
+          subtitle: `Trimisă la ${submittedAt}`,
+          bodyHtml: adminBodyHtml,
+        }),
       });
 
       if (!error) {
@@ -146,20 +149,27 @@ module.exports = async (req, res) => {
       }
 
       if (process.env.RESEND_SEND_CLIENT_CONFIRMATION === 'true') {
+        const clientBodyHtml = `
+          <p style="margin: 0 0 12px;">Salut, <strong>${escapeHtml(nume)}</strong>!</p>
+          <p style="margin: 0 0 14px;">Am înregistrat cererea ta cu codul <strong>${escapeHtml(orderCode)}</strong>.</p>
+          <div style="padding: 14px 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 16px;">
+            <p style="margin: 0 0 6px;"><strong>${isRepair ? 'Solicitare:' : 'Produs:'}</strong> ${escapeHtml(resolvedTitle)}</p>
+            <p style="margin: 0 0 6px;"><strong>Preț:</strong> ${escapeHtml(priceLabel)}</p>
+            <p style="margin: 0;"><strong>Metodă aleasă:</strong> ${escapeHtml(deliveryMethod)}</p>
+          </div>
+          <p style="margin: 0;">Alinutz te va contacta telefonic sau pe WhatsApp în cel mai scurt timp pentru confirmare și detalii.</p>
+        `;
+
         const { error: clientErr } = await resend.emails.send({
           from: RESEND_FROM,
           to: [email],
-          subject: `Confirmare comandă ${orderCode} - Alinutz Service`,
-          html: `
-            <div style="font-family: Arial, sans-serif; padding: 20px; color: #111827; max-width: 600px;">
-              <h2 style="margin: 0 0 12px;">Salut, ${escapeHtml(nume)}!</h2>
-              <p>Am înregistrat cererea ta de comandă/rezervare cu codul <strong>${escapeHtml(orderCode)}</strong>.</p>
-              <p><strong>Produs:</strong> ${escapeHtml(resolvedTitle)} (${escapeHtml(priceLabel)})</p>
-              <p><strong>Metodă preferată:</strong> ${escapeHtml(deliveryMethod)}</p>
-              <p style="margin-top: 16px;">Alinutz te va contacta telefonic sau pe WhatsApp în cel mai scurt timp pentru confirmare și detalii.</p>
-              <p style="margin-top: 20px; color: #6b7280; font-size: 13px;">Alinutz Service · Tel: 0730 381 465 · Fântânele, Iași</p>
-            </div>
-          `,
+          subject: `Confirmare ${isRepair ? 'cerere reparație' : 'comandă'} ${orderCode} - Alinutz Service`,
+          html: renderBrandedEmail({
+            title: `Confirmare ${orderCode}`,
+            subtitle: `Trimisă la ${submittedAt}`,
+            bodyHtml: clientBodyHtml,
+            footerNote: 'Poți răspunde direct la acest email sau pe WhatsApp la 0730 381 465.',
+          }),
         });
 
         if (!clientErr) {
