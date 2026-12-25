@@ -168,6 +168,13 @@ create policy "orders_admin_all"
   using (exists (select 1 from public.admin_users a where a.user_id = (select auth.uid())))
   with check (exists (select 1 from public.admin_users a where a.user_id = (select auth.uid())));
 
+-- Permisiuni explicite Data API pentru anon și authenticated (RLS controlează rândurile)
+grant usage on schema public to anon, authenticated;
+grant select on public.products to anon, authenticated;
+grant insert, update, delete on public.products to authenticated;
+grant select, insert, update, delete on public.parts, public.clients, public.orders to authenticated;
+grant select on public.admin_users to authenticated;
+
 -- 6. Bucket Storage pentru pozele produselor "De vânzare"
 insert into storage.buckets (id, name, public)
 values ('product-images', 'product-images', true)
