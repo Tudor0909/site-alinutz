@@ -134,11 +134,84 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const repairForm = document.getElementById('repairForm');
     if (repairForm) {
+        const repairCategoryEl = document.getElementById('repairCategory');
+        const repairDeviceEl = document.getElementById('repairDevice');
+        const repairModelDropdown = document.getElementById('repairModelDropdown');
         const repairFormActions = document.getElementById('repairFormActions');
         const repairSuccessState = document.getElementById('repairSuccessState');
         const repairSuccessText = document.getElementById('repairSuccessText');
         const repairWhatsappBtn = document.getElementById('repairWhatsappBtn');
         const repairResendBtn = document.getElementById('repairResendBtn');
+
+        const MODEL_CATALOG = {
+            Telefon: [
+                'iPhone 11', 'iPhone 11 Pro', 'iPhone 12', 'iPhone 12 Pro', 'iPhone 12 Pro Max',
+                'iPhone 13', 'iPhone 13 Mini', 'iPhone 13 Pro', 'iPhone 13 Pro Max',
+                'iPhone 14', 'iPhone 14 Plus', 'iPhone 14 Pro', 'iPhone 14 Pro Max',
+                'iPhone 15', 'iPhone 15 Plus', 'iPhone 15 Pro', 'iPhone 15 Pro Max',
+                'iPhone 16', 'iPhone 16 Pro', 'iPhone 16 Pro Max',
+                'Samsung Galaxy A14', 'Samsung Galaxy A15', 'Samsung Galaxy A34', 'Samsung Galaxy A35',
+                'Samsung Galaxy A54', 'Samsung Galaxy A55', 'Samsung Galaxy S21', 'Samsung Galaxy S22',
+                'Samsung Galaxy S23', 'Samsung Galaxy S23 Ultra', 'Samsung Galaxy S24', 'Samsung Galaxy S24 Ultra',
+                'Xiaomi Redmi Note 11', 'Xiaomi Redmi Note 12', 'Xiaomi Redmi Note 13', 'Xiaomi Redmi Note 14',
+                'Huawei P30', 'Huawei P40 Lite', 'Motorola Moto G54', 'Motorola Edge 40'
+            ],
+            Laptop: [
+                'MacBook Air M1', 'MacBook Air M2', 'MacBook Air M3', 'MacBook Pro 13', 'MacBook Pro 14', 'MacBook Pro 16',
+                'Lenovo IdeaPad 3', 'Lenovo Legion 5', 'Lenovo ThinkPad',
+                'Asus TUF Gaming', 'Asus ROG Strix', 'Asus VivoBook',
+                'HP Pavilion', 'HP Victus', 'Dell Inspiron', 'Acer Nitro 5'
+            ],
+            'Consolă': ['PlayStation 5 (PS5)', 'PlayStation 4 (PS4)', 'PlayStation 4 Pro', 'Xbox Series X', 'Xbox Series S', 'Xbox One S/X', 'Nintendo Switch'],
+            PC: ['PC Gaming Custom', 'PC Office'],
+            Altul: []
+        };
+
+        const PLACEHOLDERS = {
+            Telefon: 'Scrie sau alege modelul (ex: iPhone 13, Galaxy S24)',
+            Laptop: 'Scrie sau alege modelul (ex: MacBook Air M1, Lenovo)',
+            'Consolă': 'Scrie sau alege consola (ex: PS5, Xbox Series X)',
+            PC: 'Configurație sau model PC',
+            Altul: 'Scrie dispozitivul și modelul exact'
+        };
+
+        function renderModelSuggestions(query = '') {
+            if (!repairModelDropdown || !repairCategoryEl) return;
+            const list = MODEL_CATALOG[repairCategoryEl.value] || [];
+            const q = query.trim().toLowerCase();
+            const matches = (q ? list.filter((m) => m.toLowerCase().includes(q)) : list).slice(0, 8);
+
+            if (matches.length === 0) {
+                repairModelDropdown.classList.remove('open');
+                repairModelDropdown.innerHTML = '';
+                return;
+            }
+
+            repairModelDropdown.innerHTML = matches
+                .map((m) => `<button type="button" class="model-suggestion-item" role="option">${escapeText(m)}</button>`)
+                .join('');
+            repairModelDropdown.classList.add('open');
+
+            repairModelDropdown.querySelectorAll('.model-suggestion-item').forEach((item) => {
+                item.addEventListener('mousedown', (ev) => {
+                    ev.preventDefault();
+                    repairDeviceEl.value = item.textContent;
+                    repairModelDropdown.classList.remove('open');
+                });
+            });
+        }
+
+        if (repairCategoryEl && repairDeviceEl) {
+            repairCategoryEl.addEventListener('change', () => {
+                repairDeviceEl.placeholder = PLACEHOLDERS[repairCategoryEl.value] || 'Model exact';
+                renderModelSuggestions(repairDeviceEl.value);
+            });
+            repairDeviceEl.addEventListener('focus', () => renderModelSuggestions(repairDeviceEl.value));
+            repairDeviceEl.addEventListener('input', () => renderModelSuggestions(repairDeviceEl.value));
+            repairDeviceEl.addEventListener('blur', () => {
+                setTimeout(() => repairModelDropdown?.classList.remove('open'), 150);
+            });
+        }
 
         repairForm.addEventListener('submit', async (e) => {
             e.preventDefault();

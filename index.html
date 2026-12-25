@@ -582,8 +582,9 @@
                                         </select>
                                     </div>
                                 </div>
-                                <div class="form-group">
-                                    <input type="text" id="repairDevice" placeholder="Model exact (ex: iPhone 13, Lenovo Legion 5)" required>
+                                <div class="form-group autocomplete-wrap">
+                                    <input type="text" id="repairDevice" placeholder="Scrie sau alege modelul (ex: iPhone 13, Galaxy S24)" autocomplete="off" required>
+                                    <div class="model-suggestions" id="repairModelDropdown" role="listbox" aria-label="Sugestii modele"></div>
                                 </div>
                                 <div class="form-group">
                                     <select id="repairDelivery" required>

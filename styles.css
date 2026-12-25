@@ -1856,6 +1856,53 @@ footer {
     font-size: 0.95rem;
 }
 
+.autocomplete-wrap {
+    position: relative;
+}
+
+.model-suggestions {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    background: rgba(10, 16, 30, 0.98);
+    border: 1px solid rgba(0, 240, 255, 0.35);
+    border-radius: 10px;
+    max-height: 220px;
+    overflow-y: auto;
+    z-index: 50;
+    display: none;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+}
+
+.model-suggestions.open {
+    display: block;
+}
+
+.model-suggestion-item {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    color: var(--text-primary);
+    padding: 0.7rem 1rem;
+    font-family: var(--font-body);
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: var(--transition-fast);
+}
+
+.model-suggestion-item:last-child {
+    border-bottom: none;
+}
+
+.model-suggestion-item:hover,
+.model-suggestion-item:focus-visible {
+    background: rgba(37, 99, 235, 0.25);
+    color: var(--accent-secondary);
+}
+
 @media (max-width: 520px) {
     .contact-mode-tabs,
     .form-row-2 {
