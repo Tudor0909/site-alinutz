@@ -51,7 +51,7 @@ module.exports = async (req, res) => {
     });
   }
 
-  const orderCode = generateOrderCode();
+  let orderCode = generateOrderCode();
   const supabaseAdmin = getSupabaseAdmin();
   let savedToDb = false;
   let resolvedPrice = Number.isFinite(Number(body.productPrice)) ? Number(body.productPrice) : null;
@@ -59,6 +59,10 @@ module.exports = async (req, res) => {
 
   if (supabaseAdmin) {
     try {
+      const { count } = await supabaseAdmin.from('orders').select('id', { count: 'exact', head: true });
+      if (typeof count === 'number') {
+        orderCode = `ALN-${1001 + count}`;
+      }
       if (productId) {
         const { data: prod } = await supabaseAdmin
           .from('products')
@@ -151,7 +155,7 @@ module.exports = async (req, res) => {
       if (process.env.RESEND_SEND_CLIENT_CONFIRMATION === 'true') {
         const clientBodyHtml = `
           <p style="margin: 0 0 12px;">Salut, <strong>${escapeHtml(nume)}</strong>!</p>
-          <p style="margin: 0 0 14px;">Am înregistrat cererea ta cu codul <strong>${escapeHtml(orderCode)}</strong>.</p>
+          <p style="margin: 0 0 14px;">Am înregistrat ${isRepair ? 'reparația' : 'comanda'} ta cu numărul <strong>#${escapeHtml(orderCode)}</strong>.</p>
           <div style="padding: 14px 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 16px;">
             <p style="margin: 0 0 6px;"><strong>${isRepair ? 'Solicitare:' : 'Produs:'}</strong> ${escapeHtml(resolvedTitle)}</p>
             <p style="margin: 0 0 6px;"><strong>Preț:</strong> ${escapeHtml(priceLabel)}</p>
@@ -163,9 +167,9 @@ module.exports = async (req, res) => {
         const { error: clientErr } = await resend.emails.send({
           from: RESEND_FROM,
           to: [email],
-          subject: `Confirmare ${isRepair ? 'cerere reparație' : 'comandă'} ${orderCode} - Alinutz Service`,
+          subject: `Confirmare ${isRepair ? 'reparație' : 'comandă'} #${orderCode} - Alinutz Service`,
           html: renderBrandedEmail({
-            title: `Confirmare ${orderCode}`,
+            title: `Confirmare #${orderCode}`,
             subtitle: `Trimisă la ${submittedAt}`,
             bodyHtml: clientBodyHtml,
             footerNote: 'Poți răspunde direct la acest email sau pe WhatsApp la 0730 381 465.',

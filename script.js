@@ -249,7 +249,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (repairFormActions) repairFormActions.style.display = 'none';
                 if (repairSuccessState) repairSuccessState.style.display = 'flex';
                 if (repairSuccessText) {
-                    repairSuccessText.textContent = `Cerere înregistrată (${result.orderCode}) ✓`;
+                    repairSuccessText.textContent = `Cerere înregistrată (#${result.orderCode}) ✓`;
                 }
                 if (repairWhatsappBtn) {
                     const waText = encodeURIComponent(`Salut Alinutz! Am trimis cererea de reparație ${result.orderCode} pentru "${productTitle}".`);
@@ -592,7 +592,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (orderFormActions) orderFormActions.style.display = 'none';
                 if (orderSuccessState) orderSuccessState.style.display = 'flex';
                 if (orderSuccessDetails) {
-                    orderSuccessDetails.textContent = `Cod comandă: ${result.orderCode}. Alinutz a primit cererea ta și te va contacta în curând.`;
+                    orderSuccessDetails.textContent = `Număr comandă: #${result.orderCode}. Alinutz a primit cererea ta și te va contacta în curând.`;
                 }
                 if (orderWhatsappBtn) {
                     const waText = encodeURIComponent(`Salut Alinutz! Am plasat comanda ${result.orderCode} pentru "${payload.productTitle}".`);
