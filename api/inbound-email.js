@@ -1,0 +1,68 @@
+const { Resend } = require('resend');
+const { escapeHtml, getRequestBody } = require('./_lib/http');
+
+const CONTACT_EMAIL_TO = process.env.CONTACT_EMAIL_TO || 'alinutzservice@gmail.com';
+const RESEND_FROM = process.env.RESEND_FROM || 'Alinutz Service <comenzi@alinutzservice.ro>';
+const recipients = CONTACT_EMAIL_TO.split(',').map((email) => email.trim()).filter(Boolean);
+
+module.exports = async (req, res) => {
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method Not Allowed' });
+  }
+
+  if (!process.env.RESEND_API_KEY) {
+    return res.status(500).json({ ok: false, error: 'RESEND_API_KEY is not configured' });
+  }
+
+  const event = getRequestBody(req);
+  if (!event || event.type !== 'email.received' || !event.data || !event.data.email_id) {
+    return res.status(200).json({ ok: true, ignored: true });
+  }
+
+  const emailId = String(event.data.email_id);
+
+  try {
+    // Fetch verified email content directly from Resend API using the email_id
+    const apiRes = await fetch(`https://api.resend.com/emails/receiving/${encodeURIComponent(emailId)}`, {
+      headers: {
+        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+      },
+    });
+
+    if (!apiRes.ok) {
+      const errText = await apiRes.text();
+      return res.status(502).json({ ok: false, error: `Resend receiving fetch failed: ${errText}` });
+    }
+
+    const received = await apiRes.json();
+    const fromAddr = received.from || event.data.from || 'expeditor-necunoscut';
+    const toList = Array.isArray(received.to) ? received.to : (event.data.to || []);
+    const subject = received.subject || event.data.subject || '(Fără subiect)';
+
+    const resend = new Resend(process.env.RESEND_API_KEY);
+    const { error } = await resend.emails.send({
+      from: RESEND_FROM,
+      to: recipients,
+      replyTo: fromAddr,
+      subject: `[Inbox ${toList.join(', ') || 'alinutzservice.ro'}] ${subject}`,
+      html: `
+        <div style="font-family: Arial, sans-serif; padding: 16px; color: #111827;">
+          <div style="padding: 12px; background: #f3f4f6; border-radius: 8px; margin-bottom: 16px; font-size: 13px;">
+            <strong>De la:</strong> ${escapeHtml(fromAddr)}<br>
+            <strong>Către:</strong> ${escapeHtml(toList.join(', '))}<br>
+            <strong>Subiect:</strong> ${escapeHtml(subject)}
+          </div>
+          <div>${received.html || `<pre style="white-space: pre-wrap;">${escapeHtml(received.text || '')}</pre>`}</div>
+        </div>
+      `,
+    });
+
+    if (error) {
+      return res.status(500).json({ ok: false, error: error.message });
+    }
+
+    return res.status(200).json({ ok: true, forwarded: true });
+  } catch (err) {
+    return res.status(500).json({ ok: false, error: err.message });
+  }
+};
