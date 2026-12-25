@@ -8,7 +8,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     let supabaseClient = null;
     let accessToken = '';
-    let cache = { orders: [], clients: [], parts: [], products: [] };
+    let cache = { orders: [], clients: [], parts: [], partIntakes: [], products: [] };
 
     function esc(value = '') {
         return String(value)
@@ -66,11 +66,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     async function loadAllData() {
         try {
-            const [ov, ord, cli, prt, prd] = await Promise.all([
+            const [ov, ord, cli, prt, intk, prd] = await Promise.all([
                 apiFetch('/api/admin/data?resource=overview'),
                 apiFetch('/api/admin/data?resource=orders'),
                 apiFetch('/api/admin/data?resource=clients'),
                 apiFetch('/api/admin/data?resource=parts'),
+                apiFetch('/api/admin/data?resource=part_intakes'),
                 apiFetch('/api/admin/data?resource=products'),
             ]);
 
@@ -83,10 +84,12 @@ document.addEventListener('DOMContentLoaded', async () => {
             cache.orders = ord.items || [];
             cache.clients = cli.items || [];
             cache.parts = prt.items || [];
+            cache.partIntakes = (intk.items || []).filter((i) => i.status === 'pending');
             cache.products = prd.items || [];
 
             renderOrders();
             renderClients();
+            renderPartIntakes();
             renderParts();
             renderProducts();
         } catch (err) {
@@ -141,6 +144,46 @@ document.addEventListener('DOMContentLoaded', async () => {
                 </td>
             </tr>
         `).join('') || '<tr><td colspan="4" class="muted">Niciun client găsit.</td></tr>';
+    }
+
+    function renderPartIntakes() {
+        const card = document.getElementById('partIntakesCard');
+        const listEl = document.getElementById('partIntakesList');
+        if (!card || !listEl) return;
+
+        if (!cache.partIntakes.length) {
+            card.style.display = 'none';
+            listEl.innerHTML = '';
+            return;
+        }
+
+        card.style.display = 'block';
+        listEl.innerHTML = cache.partIntakes.map((intake) => {
+            const itemsHtml = (Array.isArray(intake.items) ? intake.items : [])
+                .map((it) => `<li><strong>${Number(it.qty || 1)}x</strong> ${esc(it.name)} ${it.compatible_model ? `(${esc(it.compatible_model)})` : ''} — ${Number(it.buy_price_lei || 0)} Lei</li>`)
+                .join('');
+            return `
+                <div style="padding: 1rem; border: var(--border); border-radius: 12px; margin-bottom: 0.75rem; background: rgba(5,11,20,0.55);">
+                    <div class="panel-head" style="margin-bottom: 0.5rem;">
+                        <div>
+                            <strong>${esc(intake.supplier || intake.email_from)}</strong>
+                            <br><small class="muted">${esc(intake.email_subject)}</small>
+                        </div>
+                        <div class="qty-controls">
+                            <button type="button" class="btn-primary btn-sm btn-confirm-intake" data-id="${esc(intake.id)}">
+                                <i class="fa-solid fa-check"></i> Confirmă comanda în stoc
+                            </button>
+                            <button type="button" class="btn-danger btn-sm btn-del-item" data-res="part_intakes" data-id="${esc(intake.id)}">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <ul style="padding-left: 1.2rem; color: var(--muted); font-size: 0.88rem; line-height: 1.6;">
+                        ${itemsHtml}
+                    </ul>
+                </div>
+            `;
+        }).join('');
     }
 
     function renderParts() {
@@ -295,6 +338,21 @@ document.addEventListener('DOMContentLoaded', async () => {
             } catch (err) {
                 alert(err.message);
                 confirmClientBtn.disabled = false;
+            }
+        }
+
+        const confirmIntakeBtn = e.target.closest('.btn-confirm-intake');
+        if (confirmIntakeBtn) {
+            confirmIntakeBtn.disabled = true;
+            try {
+                await apiFetch('/api/admin/data?resource=confirm-part-intake', {
+                    method: 'POST',
+                    body: JSON.stringify({ intakeId: confirmIntakeBtn.dataset.id }),
+                });
+                loadAllData();
+            } catch (err) {
+                alert(err.message);
+                confirmIntakeBtn.disabled = false;
             }
         }
     });

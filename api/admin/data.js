@@ -1,7 +1,7 @@
 const { verifyAdminRequest } = require('../_lib/supabase');
 const { getRequestBody, normalizeText } = require('../_lib/http');
 
-const VALID_RESOURCES = new Set(['overview', 'orders', 'clients', 'parts', 'products', 'upload-image', 'confirm-order-client']);
+const VALID_RESOURCES = new Set(['overview', 'orders', 'clients', 'parts', 'part_intakes', 'products', 'upload-image', 'confirm-order-client', 'confirm-part-intake']);
 const VALID_ORDER_STATUSES = new Set(['noua', 'contactat', 'in_lucru', 'finalizata', 'anulata']);
 const VALID_PRODUCT_STATUSES = new Set(['available', 'reserved', 'sold', 'hidden']);
 
@@ -153,6 +153,58 @@ module.exports = async (req, res) => {
 
       if (updErr) return res.status(500).json({ success: false, error: updErr.message });
       return res.status(200).json({ success: true, order: updatedOrder, clientId });
+    }
+
+    if (req.method === 'POST' && resource === 'confirm-part-intake') {
+      const intakeId = normalizeText(body.intakeId);
+      if (!intakeId) return res.status(400).json({ success: false, error: 'Lipsește ID-ul recepției.' });
+
+      const { data: intake, error: intErr } = await supabaseAdmin
+        .from('part_intakes')
+        .select('*')
+        .eq('id', intakeId)
+        .single();
+
+      if (intErr || !intake) {
+        return res.status(404).json({ success: false, error: 'Recepția nu a fost găsită.' });
+      }
+      if (intake.status === 'confirmed') {
+        return res.status(200).json({ success: true, alreadyConfirmed: true });
+      }
+
+      const items = Array.isArray(intake.items) ? intake.items : [];
+      for (const item of items) {
+        const itemName = normalizeText(item.name);
+        if (!itemName) continue;
+        const qty = Math.max(1, Math.round(sanitizeNumber(item.qty, 1)));
+        const buyPrice = sanitizeNumber(item.buy_price_lei, 0);
+
+        const { data: existingPart } = await supabaseAdmin
+          .from('parts')
+          .select('id, stock_qty')
+          .ilike('name', itemName)
+          .maybeSingle();
+
+        if (existingPart) {
+          const patch = { stock_qty: existingPart.stock_qty + qty };
+          if (buyPrice > 0) patch.buy_price_lei = buyPrice;
+          await supabaseAdmin.from('parts').update(patch).eq('id', existingPart.id);
+        } else {
+          await supabaseAdmin.from('parts').insert({
+            name: itemName,
+            brand: normalizeText(item.brand || ''),
+            compatible_model: normalizeText(item.compatible_model || ''),
+            supplier: normalizeText(intake.supplier || ''),
+            buy_price_lei: buyPrice,
+            install_price_lei: 0,
+            stock_qty: qty,
+            min_stock: 2,
+          });
+        }
+      }
+
+      await supabaseAdmin.from('part_intakes').update({ status: 'confirmed' }).eq('id', intakeId);
+      return res.status(200).json({ success: true, addedCount: items.length });
     }
 
     if (req.method === 'POST') {

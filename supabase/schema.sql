@@ -105,6 +105,27 @@ create policy "parts_admin_all"
   using (exists (select 1 from public.admin_users a where a.user_id = (select auth.uid())))
   with check (exists (select 1 from public.admin_users a where a.user_id = (select auth.uid())));
 
+-- 3b. Recepție piese din emailuri furnizori (în așteptare până confirmă Alinutz)
+create table if not exists public.part_intakes (
+  id uuid primary key default gen_random_uuid(),
+  supplier text not null default '',
+  email_subject text not null default '',
+  email_from text not null default '',
+  items jsonb not null default '[]'::jsonb,
+  status text not null default 'pending' check (status in ('pending', 'confirmed', 'ignored')),
+  created_at timestamptz not null default now()
+);
+
+alter table public.part_intakes enable row level security;
+
+drop policy if exists "part_intakes_admin_all" on public.part_intakes;
+create policy "part_intakes_admin_all"
+  on public.part_intakes
+  for all
+  to authenticated
+  using (exists (select 1 from public.admin_users a where a.user_id = (select auth.uid())))
+  with check (exists (select 1 from public.admin_users a where a.user_id = (select auth.uid())));
+
 -- 4. Clienți (doar pentru Alinutz)
 create table if not exists public.clients (
   id uuid primary key default gen_random_uuid(),
@@ -176,7 +197,7 @@ grant all on all tables in schema public to service_role;
 grant all on all sequences in schema public to service_role;
 grant select on public.products to anon, authenticated;
 grant insert, update, delete on public.products to authenticated;
-grant select, insert, update, delete on public.parts, public.clients, public.orders to authenticated;
+grant select, insert, update, delete on public.parts, public.part_intakes, public.clients, public.orders to authenticated;
 grant select on public.admin_users to authenticated;
 
 -- 6. Bucket Storage pentru pozele produselor "De vânzare"
