@@ -135,12 +135,58 @@ document.addEventListener('DOMContentLoaded', () => {
     const repairForm = document.getElementById('repairForm');
     if (repairForm) {
         const repairCategoryEl = document.getElementById('repairCategory');
+        const repairServiceEl = document.getElementById('repairService');
         const repairDeviceEl = document.getElementById('repairDevice');
         const repairFormActions = document.getElementById('repairFormActions');
         const repairSuccessState = document.getElementById('repairSuccessState');
         const repairSuccessText = document.getElementById('repairSuccessText');
         const repairWhatsappBtn = document.getElementById('repairWhatsappBtn');
         const repairResendBtn = document.getElementById('repairResendBtn');
+
+        const SERVICES_BY_CATEGORY = {
+            Telefon: [
+                'Înlocuire display',
+                'Înlocuire baterie',
+                'Capac baterie',
+                'Modul încărcare',
+                'Camere',
+                'Placă de bază',
+                'Difuzoare',
+                'Diagnosticare / Altă problemă'
+            ],
+            Laptop: [
+                'Mentenanță / Curățare',
+                'Înlocuire ecran',
+                'Înlocuire baterie',
+                'Upgrade RAM / SSD',
+                'Înlocuire tastatură',
+                'Balamale / Carcasă',
+                'Cooler / Difuzoare',
+                'Diagnosticare / Altă problemă'
+            ],
+            PC: [
+                'Mentenanță / Curățare',
+                'Asamblare PC',
+                'Upgrade RAM / SSD',
+                'Cooler / Cooler CPU',
+                'Sursă / Carcasă',
+                'Procesor / Placă video',
+                'Placă de bază',
+                'Diagnosticare / Altă problemă'
+            ],
+            'Consolă': [
+                'Mentenanță / Curățare',
+                'Port HDMI / Alimentare',
+                'Controller / Hardware',
+                'Diagnosticare / Altă problemă'
+            ],
+            Altul: [
+                'Diagnosticare',
+                'Reparație hardware',
+                'Mentenanță / Curățare',
+                'Altă problemă'
+            ]
+        };
 
         const PLACEHOLDERS = {
             Telefon: 'Model exact (ex: iPhone 13, Galaxy S24)',
@@ -150,9 +196,19 @@ document.addEventListener('DOMContentLoaded', () => {
             Altul: 'Scrie dispozitivul și modelul exact'
         };
 
+        function updateRepairServices() {
+            if (!repairCategoryEl || !repairServiceEl) return;
+            const list = SERVICES_BY_CATEGORY[repairCategoryEl.value] || SERVICES_BY_CATEGORY.Altul;
+            repairServiceEl.innerHTML = list
+                .map((s) => `<option value="${escapeText(s)}">${escapeText(s)}</option>`)
+                .join('');
+        }
+
         if (repairCategoryEl && repairDeviceEl) {
+            updateRepairServices();
             repairCategoryEl.addEventListener('change', () => {
                 repairDeviceEl.placeholder = PLACEHOLDERS[repairCategoryEl.value] || 'Model exact';
+                updateRepairServices();
             });
         }
 
