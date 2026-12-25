@@ -15,11 +15,11 @@ function renderBrandedEmail({ title, subtitle = '', bodyHtml, footerNote = '' })
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width: 600px; background-color: #ffffff; border-radius: 14px; overflow: hidden; border: 1px solid #e2e8f0;">
           <!-- Header with Logo -->
           <tr>
-            <td style="background: linear-gradient(135deg, #050b14 0%, #0f172a 100%); padding: 22px 28px; border-bottom: 2px solid #00f0ff;">
+            <td style="background: linear-gradient(135deg, #050b14 0%, #0f172a 100%); padding: 18px 28px; border-bottom: 2px solid #00f0ff;">
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
                 <tr>
                   <td style="vertical-align: middle;">
-                    <img src="https://www.alinutzservice.ro/favicon-96.png" alt="Alinutz Service" width="38" height="38" style="display: inline-block; vertical-align: middle; border-radius: 8px; margin-right: 12px;">
+                    <img src="https://www.alinutzservice.ro/imagine/logo-alinutz.jpg" alt="Alinutz Service" width="54" height="54" style="display: inline-block; vertical-align: middle; border-radius: 10px; background: #ffffff; padding: 3px; margin-right: 12px;">
                     <span style="display: inline-block; vertical-align: middle; font-size: 20px; font-weight: 800; color: #ffffff; letter-spacing: -0.02em;">Alinutz<span style="color: #00f0ff;">Service</span></span>
                   </td>
                   <td align="right" style="vertical-align: middle; font-size: 12px; color: #94a3b8;">
