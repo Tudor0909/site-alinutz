@@ -160,8 +160,51 @@
                     <div class="admin-card">
                         <h2>Adaugă piesă în stoc</h2>
                         <form id="partForm" class="admin-form">
-                            <input type="text" id="partName" placeholder="Nume piesă (ex: Display iPhone 13 OLED)" required>
-                            <input type="text" id="partModel" placeholder="Model compatibil">
+                            <input type="text" id="partName" placeholder="Nume piesă (ex: Display OLED, Baterie)" required>
+                            <div class="form-row-2">
+                                <select id="partBrand">
+                                    <option value="">Selectează brand / tip</option>
+                                    <option value="Apple iPhone">Apple iPhone</option>
+                                    <option value="Samsung">Samsung</option>
+                                    <option value="Xiaomi / Redmi">Xiaomi / Redmi</option>
+                                    <option value="Huawei">Huawei</option>
+                                    <option value="Motorola">Motorola</option>
+                                    <option value="Laptop / MacBook">Laptop / MacBook</option>
+                                    <option value="PC / Consolă">PC / Consolă</option>
+                                    <option value="Altul">Altul</option>
+                                </select>
+                                <input type="text" id="partModel" list="phoneModelSuggestions" placeholder="Model (ex: iPhone 13)">
+                            </div>
+                            <datalist id="phoneModelSuggestions">
+                                <option value="iPhone 11">
+                                <option value="iPhone 12">
+                                <option value="iPhone 12 Pro">
+                                <option value="iPhone 13">
+                                <option value="iPhone 13 Pro">
+                                <option value="iPhone 13 Pro Max">
+                                <option value="iPhone 14">
+                                <option value="iPhone 14 Pro">
+                                <option value="iPhone 14 Pro Max">
+                                <option value="iPhone 15">
+                                <option value="iPhone 15 Pro">
+                                <option value="iPhone 15 Pro Max">
+                                <option value="iPhone 16">
+                                <option value="iPhone 16 Pro">
+                                <option value="Samsung Galaxy A14">
+                                <option value="Samsung Galaxy A34">
+                                <option value="Samsung Galaxy A54">
+                                <option value="Samsung Galaxy A55">
+                                <option value="Samsung Galaxy S22">
+                                <option value="Samsung Galaxy S23">
+                                <option value="Samsung Galaxy S24">
+                                <option value="Samsung Galaxy S24 Ultra">
+                                <option value="Redmi Note 12">
+                                <option value="Redmi Note 13">
+                                <option value="Redmi Note 14">
+                                <option value="MacBook Air M1">
+                                <option value="MacBook Pro">
+                                <option value="PS5">
+                            </datalist>
                             <input type="text" id="partSupplier" placeholder="Furnizor (ex: GSMNet)">
                             <div class="form-row-2">
                                 <input type="number" step="0.01" min="0" id="partBuyPrice" placeholder="Preț achiziție (Lei)">
@@ -171,19 +214,36 @@
                                 <input type="number" min="0" id="partQty" placeholder="Cantitate" value="1" required>
                                 <input type="number" min="0" id="partMinStock" placeholder="Alertă stoc minim" value="2" required>
                             </div>
-                            <button type="submit" class="btn-primary">Adaugă piesă</button>
+                            <label class="file-label">
+                                <span>Poză piesă (opțional, max 4MB)</span>
+                                <input type="file" id="partImageFile" accept="image/*">
+                            </label>
+                            <button type="submit" id="partSubmitBtn" class="btn-primary">Adaugă piesă</button>
                         </form>
                     </div>
                     <div class="admin-card">
                         <div class="panel-head">
                             <h2>Stoc piese</h2>
-                            <input type="search" id="partSearch" class="compact-input" placeholder="Caută piesă sau model...">
+                            <div class="panel-filters">
+                                <select id="partBrandFilter" class="compact-input">
+                                    <option value="all">Toate brandurile</option>
+                                    <option value="Apple iPhone">Apple iPhone</option>
+                                    <option value="Samsung">Samsung</option>
+                                    <option value="Xiaomi / Redmi">Xiaomi / Redmi</option>
+                                    <option value="Huawei">Huawei</option>
+                                    <option value="Motorola">Motorola</option>
+                                    <option value="Laptop / MacBook">Laptop / MacBook</option>
+                                    <option value="PC / Consolă">PC / Consolă</option>
+                                    <option value="Altul">Altul</option>
+                                </select>
+                                <input type="search" id="partSearch" class="compact-input" placeholder="Caută piesă sau model...">
+                            </div>
                         </div>
                         <div class="table-wrap">
                             <table class="admin-table">
                                 <thead>
                                     <tr>
-                                        <th>Piesă</th>
+                                        <th>Piesă & Model</th>
                                         <th>Furnizor</th>
                                         <th>Preț (Achiz. / Montaj)</th>
                                         <th>Stoc</th>

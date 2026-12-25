@@ -75,12 +75,14 @@ create policy "products_admin_all"
 create table if not exists public.parts (
   id uuid primary key default gen_random_uuid(),
   name text not null,
+  brand text not null default '',
   compatible_model text not null default '',
   supplier text not null default '',
   buy_price_lei numeric(10, 2) not null default 0 check (buy_price_lei >= 0),
   install_price_lei numeric(10, 2) not null default 0 check (install_price_lei >= 0),
   stock_qty integer not null default 0 check (stock_qty >= 0),
   min_stock integer not null default 2 check (min_stock >= 0),
+  image_url text not null default '',
   notes text not null default '',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()

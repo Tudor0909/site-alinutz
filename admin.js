@@ -141,15 +141,33 @@ document.addEventListener('DOMContentLoaded', async () => {
     function renderParts() {
         const tbody = document.getElementById('partsTableBody');
         const q = (document.getElementById('partSearch').value || '').toLowerCase();
-        const rows = cache.parts.filter((p) =>
-            p.name.toLowerCase().includes(q) || (p.compatible_model || '').toLowerCase().includes(q)
-        );
+        const brandFilter = document.getElementById('partBrandFilter')?.value || 'all';
+        const rows = cache.parts.filter((p) => {
+            const matchesText =
+                p.name.toLowerCase().includes(q) ||
+                (p.compatible_model || '').toLowerCase().includes(q) ||
+                (p.brand || '').toLowerCase().includes(q);
+            const matchesBrand = brandFilter === 'all' || (p.brand || '') === brandFilter;
+            return matchesText && matchesBrand;
+        });
 
         tbody.innerHTML = rows.map((p) => {
             const isLow = p.stock_qty <= p.min_stock;
+            const thumb = p.image_url
+                ? `<img src="${esc(p.image_url)}" alt="${esc(p.name)}" class="part-thumb">`
+                : `<div class="part-thumb-placeholder"><i class="fa-solid fa-microchip"></i></div>`;
+            const modelMeta = [p.brand, p.compatible_model].filter(Boolean).map(esc).join(' · ') || '-';
             return `
                 <tr>
-                    <td><strong>${esc(p.name)}</strong><br><small class="muted">${esc(p.compatible_model || '-')}</small></td>
+                    <td>
+                        <div class="part-cell">
+                            ${thumb}
+                            <div>
+                                <strong>${esc(p.name)}</strong><br>
+                                <small class="muted">${modelMeta}</small>
+                            </div>
+                        </div>
+                    </td>
                     <td>${esc(p.supplier || '-')}</td>
                     <td>${p.buy_price_lei} / ${p.install_price_lei} Lei</td>
                     <td class="${isLow ? 'stock-low' : ''}">
@@ -225,6 +243,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('orderStatusFilter').addEventListener('change', renderOrders);
     document.getElementById('clientSearch').addEventListener('input', renderClients);
     document.getElementById('partSearch').addEventListener('input', renderParts);
+    document.getElementById('partBrandFilter').addEventListener('change', renderParts);
 
     document.addEventListener('change', async (e) => {
         if (e.target.classList.contains('order-status-select')) {
@@ -278,20 +297,54 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     document.getElementById('partForm').addEventListener('submit', async (e) => {
         e.preventDefault();
-        await apiFetch('/api/admin/data?resource=parts', {
-            method: 'POST',
-            body: JSON.stringify({
-                name: document.getElementById('partName').value,
-                compatible_model: document.getElementById('partModel').value,
-                supplier: document.getElementById('partSupplier').value,
-                buy_price_lei: document.getElementById('partBuyPrice').value,
-                install_price_lei: document.getElementById('partInstallPrice').value,
-                stock_qty: document.getElementById('partQty').value,
-                min_stock: document.getElementById('partMinStock').value,
-            }),
-        });
-        e.target.reset();
-        loadAllData();
+        const btn = document.getElementById('partSubmitBtn');
+        btn.disabled = true;
+        btn.textContent = 'Se salvează...';
+
+        try {
+            let imageUrl = '';
+            const fileInput = document.getElementById('partImageFile');
+            if (fileInput.files && fileInput.files[0]) {
+                const file = fileInput.files[0];
+                const base64Data = await new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(reader.result);
+                    reader.onerror = reject;
+                    reader.readAsDataURL(file);
+                });
+                const up = await apiFetch('/api/admin/data?resource=upload-image', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        fileName: file.name,
+                        contentType: file.type || 'image/jpeg',
+                        base64Data,
+                    }),
+                });
+                imageUrl = up.url;
+            }
+
+            await apiFetch('/api/admin/data?resource=parts', {
+                method: 'POST',
+                body: JSON.stringify({
+                    name: document.getElementById('partName').value,
+                    brand: document.getElementById('partBrand').value,
+                    compatible_model: document.getElementById('partModel').value,
+                    supplier: document.getElementById('partSupplier').value,
+                    buy_price_lei: document.getElementById('partBuyPrice').value,
+                    install_price_lei: document.getElementById('partInstallPrice').value,
+                    stock_qty: document.getElementById('partQty').value,
+                    min_stock: document.getElementById('partMinStock').value,
+                    image_url: imageUrl,
+                }),
+            });
+            e.target.reset();
+            loadAllData();
+        } catch (err) {
+            alert(err.message);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Adaugă piesă';
+        }
     });
 
     document.getElementById('productForm').addEventListener('submit', async (e) => {

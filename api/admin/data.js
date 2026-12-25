@@ -106,12 +106,14 @@ module.exports = async (req, res) => {
           .from('parts')
           .insert({
             name,
+            brand: normalizeText(body.brand),
             compatible_model: normalizeText(body.compatible_model),
             supplier: normalizeText(body.supplier),
             buy_price_lei: sanitizeNumber(body.buy_price_lei),
             install_price_lei: sanitizeNumber(body.install_price_lei),
             stock_qty: Math.round(sanitizeNumber(body.stock_qty)),
             min_stock: Math.round(sanitizeNumber(body.min_stock, 2)),
+            image_url: normalizeText(body.image_url),
             notes: normalizeText(body.notes),
           })
           .select('*')
@@ -180,12 +182,14 @@ module.exports = async (req, res) => {
         if (body.notes !== undefined) patch.notes = normalizeText(body.notes);
       } else if (resource === 'parts') {
         if (body.name !== undefined) patch.name = normalizeText(body.name);
+        if (body.brand !== undefined) patch.brand = normalizeText(body.brand);
         if (body.compatible_model !== undefined) patch.compatible_model = normalizeText(body.compatible_model);
         if (body.supplier !== undefined) patch.supplier = normalizeText(body.supplier);
         if (body.buy_price_lei !== undefined) patch.buy_price_lei = sanitizeNumber(body.buy_price_lei);
         if (body.install_price_lei !== undefined) patch.install_price_lei = sanitizeNumber(body.install_price_lei);
         if (body.stock_qty !== undefined) patch.stock_qty = Math.round(sanitizeNumber(body.stock_qty));
         if (body.min_stock !== undefined) patch.min_stock = Math.round(sanitizeNumber(body.min_stock));
+        if (body.image_url !== undefined) patch.image_url = normalizeText(body.image_url);
         if (body.notes !== undefined) patch.notes = normalizeText(body.notes);
       } else if (resource === 'clients') {
         if (body.name !== undefined) patch.name = normalizeText(body.name);

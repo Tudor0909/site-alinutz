@@ -280,6 +280,41 @@ body {
     flex-wrap: wrap;
 }
 
+.panel-filters {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+}
+
+.part-cell {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.part-thumb {
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    object-fit: cover;
+    border: var(--border);
+    flex-shrink: 0;
+}
+
+.part-thumb-placeholder {
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    border: var(--border);
+    background: rgba(255, 255, 255, 0.04);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    flex-shrink: 0;
+}
+
 .table-wrap {
     overflow-x: auto;
 }
