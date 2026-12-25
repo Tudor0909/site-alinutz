@@ -1946,10 +1946,15 @@ footer {
     gap: 0.85rem;
 }
 
-.review-avatar {
+.review-avatar,
+.review-avatar-img {
     width: 42px;
     height: 42px;
     border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.review-avatar {
     background: var(--gradient-primary);
     color: #fff;
     font-family: var(--font-heading);
@@ -1957,7 +1962,19 @@ footer {
     display: flex;
     align-items: center;
     justify-content: center;
-    flex-shrink: 0;
+}
+
+.review-avatar-orange {
+    background: #ea580c;
+}
+
+.review-avatar-stone {
+    background: #78716c;
+}
+
+.review-avatar-img {
+    object-fit: cover;
+    border: 1px solid rgba(255, 255, 255, 0.18);
 }
 
 .review-head h3 {
