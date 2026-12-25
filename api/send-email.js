@@ -3,7 +3,7 @@ const { escapeHtml, normalizeText, isValidEmail, getRequestBody } = require('./_
 const { renderBrandedEmail } = require('./_lib/emailTemplate');
 
 const CONTACT_EMAIL_TO = process.env.CONTACT_EMAIL_TO || 'alinutzservice@gmail.com';
-const RESEND_FROM = process.env.RESEND_FROM || 'Alinutz Service <onboarding@resend.dev>';
+const RESEND_FROM = process.env.RESEND_FROM || 'Alinutz Service <contact@alinutzservice.ro>';
 const recipients = CONTACT_EMAIL_TO.split(',').map((email) => email.trim()).filter(Boolean);
 
 module.exports = async (req, res) => {
